@@ -132,24 +132,25 @@ bool waitForUpdates(const std::shared_ptr<rclcpp::Node>& node, const SetpointTes
 /**
  * Wait until the FMU received a setpoint configuration, then for the reply to take effect
  */
-bool waitForConfig(const std::shared_ptr<rclcpp::Node>& node, const SetpointConfigResponder& fmu,
-                   const SetpointTestMode& mode)
+bool waitForConfig(const std::shared_ptr<rclcpp::Node>& node,
+                   const SetpointConfigResponder& responder, const SetpointTestMode& mode)
 {
-  return waitFor(node, [&fmu] { return !fmu.configs.empty(); }) && waitForUpdates(node, mode, 10);
+  return waitFor(node, [&responder] { return !responder.configs.empty(); }) &&
+         waitForUpdates(node, mode, 10);
 }
 
 /**
  * Check that the setpoint configurations the FMU received are all of one setpoint type and
  * timeout, and clear them
  */
-void expectConfigs(SetpointConfigResponder& fmu, uint16_t type, uint16_t timeout_ms)
+void expectConfigs(SetpointConfigResponder& responder, uint16_t type, uint16_t timeout_ms)
 {
-  EXPECT_FALSE(fmu.configs.empty());
-  for (const auto& setpoint_config : fmu.configs) {
+  EXPECT_FALSE(responder.configs.empty());
+  for (const auto& setpoint_config : responder.configs) {
     EXPECT_EQ(setpoint_config.type, type);
     EXPECT_EQ(setpoint_config.timeout_ms, timeout_ms);
   }
-  fmu.configs.clear();
+  responder.configs.clear();
 }
 
 px4_msgs::msg::SetpointConfig setpointConfigOnActivation(
@@ -157,14 +158,14 @@ px4_msgs::msg::SetpointConfig setpointConfigOnActivation(
 {
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  const SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  const SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   setup(*mode);
   EXPECT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  EXPECT_TRUE(waitFor(node, [&fmu] { return !fmu.configs.empty(); }));
-  return fmu.configs.empty() ? px4_msgs::msg::SetpointConfig{} : fmu.configs.front();
+  EXPECT_TRUE(waitFor(node, [&responder] { return !responder.configs.empty(); }));
+  return responder.configs.empty() ? px4_msgs::msg::SetpointConfig{} : responder.configs.front();
 }
 
 }  // namespace
@@ -175,23 +176,23 @@ TEST(modes, setpointConfigReplyAfterDeactivation)
   // keep the next activation from sending the configuration again
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   ASSERT_TRUE(mode->doRegister());
 
-  fmu.reply = false;
+  responder.reply = false;
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitFor(node, [&fmu] { return !fmu.configs.empty(); }));
+  ASSERT_TRUE(waitFor(node, [&responder] { return !responder.configs.empty(); }));
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
-  fmu.sendReply(mode->id(), kTypeRates);
+  responder.sendReply(mode->id(), kTypeRates);
   const auto reply_sent = std::chrono::steady_clock::now();
   waitFor(node, [reply_sent] { return std::chrono::steady_clock::now() > reply_sent + 100ms; });
 
-  fmu.configs.clear();
-  fmu.reply = true;
+  responder.configs.clear();
+  responder.reply = true;
   fake_autopilot.setModeAndArm(mode->id());
-  EXPECT_TRUE(waitFor(node, [&fmu] { return !fmu.configs.empty(); }));
+  EXPECT_TRUE(waitFor(node, [&responder] { return !responder.configs.empty(); }));
 }
 
 TEST(modes, setpointConfigWithoutTimeout)
@@ -201,13 +202,13 @@ TEST(modes, setpointConfigWithoutTimeout)
   // none
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   ASSERT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 0);
 
   // completed() with and without setpoints after it
   mode->completed(px4_ros2::Result::Success);
@@ -215,34 +216,34 @@ TEST(modes, setpointConfigWithoutTimeout)
   mode->setSendSetpoints(false);
   mode->completed(px4_ros2::Result::Success);
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
 
   // Another setpoint type
   mode->setSendSetpoints(true);
   mode->useAttitude(true);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 0);
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
 
   // Activated again without a reply from the FMU: resent with every setpoint update. Once the mode
   // completed it is resent until the FMU replied, also if the mode sends no setpoints anymore.
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
-  fmu.reply = false;
+  responder.reply = false;
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitFor(node, [&fmu] { return fmu.configs.size() >= 3; }));
+  ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 3; }));
   mode->setSendSetpoints(false);
   mode->completed(px4_ros2::Result::Success);
   ASSERT_TRUE(waitForUpdates(node, *mode, 5));  // Configurations still on their way
-  expectConfigs(fmu, kTypeAttitude, 0);
-  ASSERT_TRUE(waitFor(node, [&fmu] { return fmu.configs.size() >= 3; }));
-  expectConfigs(fmu, kTypeAttitude, 0);
-  fmu.reply = true;
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 0);
+  expectConfigs(responder, kTypeAttitude, 0);
+  ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 3; }));
+  expectConfigs(responder, kTypeAttitude, 0);
+  responder.reply = true;
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 0);
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
 }
 
 TEST(modes, setpointTimeoutDefault)
@@ -277,21 +278,21 @@ TEST(modes, setpointTimeoutPerSetpointType)
   // Each setpoint type sends its own timeout when it gets activated
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   mode->rates().setTimeout(std::chrono::milliseconds(100));
   mode->attitude().setTimeout(std::chrono::milliseconds(300));
   ASSERT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 100);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 100);
   mode->useAttitude(true);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 300);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 300);
   mode->useAttitude(false);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 100);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 100);
 }
 
 TEST(modes, setpointTimeoutChanged)
@@ -299,76 +300,76 @@ TEST(modes, setpointTimeoutChanged)
   // A changed timeout of the setpoint type in use is sent, and no more once the FMU replied
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   mode->rates().setTimeout(std::chrono::milliseconds(100));
   ASSERT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 100);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 100);
 
   // The same value
   mode->rates().setTimeout(std::chrono::milliseconds(100));
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
 
   // A new value, and nothing more once the FMU replied
   mode->rates().setTimeout(std::chrono::milliseconds(250));
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 250);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 250);
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
 
   // A setpoint type that is not in use: sent when it gets activated
   mode->attitude().setTimeout(std::chrono::milliseconds(300));
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
   mode->useAttitude(true);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 300);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 300);
 }
 
 TEST(modes, setpointTimeoutCompleted)
 {
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   mode->rates().setTimeout(std::chrono::milliseconds(150));
   ASSERT_TRUE(mode->doRegister());
 
   // Activated: the timeout, sent until the FMU replied
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 150);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 150);
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
 
   // Completed, and no setpoints anymore: the same setpoint type with timeout 0, resent until the
   // FMU replied
-  fmu.reply = false;
+  responder.reply = false;
   mode->setSendSetpoints(false);
   mode->completed(px4_ros2::Result::Success);
-  ASSERT_TRUE(waitFor(node, [&fmu] { return fmu.configs.size() >= 3; }));
-  for (const auto& setpoint_config : fmu.configs) {
+  ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 3; }));
+  for (const auto& setpoint_config : responder.configs) {
     EXPECT_EQ(setpoint_config.source_id, mode->id());
   }
-  expectConfigs(fmu, kTypeRates, 0);
-  fmu.reply = true;
+  expectConfigs(responder, kTypeRates, 0);
+  responder.reply = true;
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  fmu.configs.clear();
+  responder.configs.clear();
   mode->completed(px4_ros2::Result::Success);  // modes may call it repeatedly
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
 
   // Activated again: the timeout again
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
   mode->setSendSetpoints(true);
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 150);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 150);
 }
 
 TEST(modes, setpointTimeoutCompletedBeforeReply)
@@ -377,22 +378,22 @@ TEST(modes, setpointTimeoutCompletedBeforeReply)
   // right away. A reply to the earlier configuration must not keep it from going out.
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   mode->rates().setTimeout(std::chrono::milliseconds(150));
   ASSERT_TRUE(mode->doRegister());
 
-  fmu.reply = false;
+  responder.reply = false;
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitFor(node, [&fmu] { return !fmu.configs.empty(); }));
+  ASSERT_TRUE(waitFor(node, [&responder] { return !responder.configs.empty(); }));
   mode->setSendSetpoints(false);
   ASSERT_TRUE(waitForUpdates(node, *mode, 2));
-  expectConfigs(fmu, kTypeRates, 150);
+  expectConfigs(responder, kTypeRates, 150);
 
   mode->completed(px4_ros2::Result::Success);
-  fmu.sendReply(mode->id(), kTypeRates);
+  responder.sendReply(mode->id(), kTypeRates);
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  expectConfigs(fmu, kTypeRates, 0);
+  expectConfigs(responder, kTypeRates, 0);
 }
 
 TEST(modes, setpointTimeoutChangedBeforeCompleted)
@@ -402,23 +403,23 @@ TEST(modes, setpointTimeoutChangedBeforeCompleted)
   for (const int new_timeout_ms : {0, 300}) {
     auto node = std::make_shared<rclcpp::Node>("test_node");
     FakeAutopilot fake_autopilot(node, "");
-    SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+    SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
     auto mode = std::make_shared<SetpointTestMode>(*node);
     mode->rates().setTimeout(std::chrono::milliseconds(150));
     ASSERT_TRUE(mode->doRegister());
 
     fake_autopilot.setModeAndArm(mode->id());
-    ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-    expectConfigs(fmu, kTypeRates, 150);
+    ASSERT_TRUE(waitForConfig(node, responder, *mode));
+    expectConfigs(responder, kTypeRates, 150);
 
     mode->setSendSetpoints(false);
     ASSERT_TRUE(waitForUpdates(node, *mode, 2));
     mode->rates().setTimeout(std::chrono::milliseconds(new_timeout_ms));
     mode->completed(px4_ros2::Result::Success);
     ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-    ASSERT_FALSE(fmu.configs.empty()) << "new timeout " << new_timeout_ms << " ms";
-    EXPECT_EQ(fmu.configs.back().type, kTypeRates);
-    EXPECT_EQ(fmu.configs.back().timeout_ms, 0) << "new timeout " << new_timeout_ms << " ms";
+    ASSERT_FALSE(responder.configs.empty()) << "new timeout " << new_timeout_ms << " ms";
+    EXPECT_EQ(responder.configs.back().type, kTypeRates);
+    EXPECT_EQ(responder.configs.back().timeout_ms, 0) << "new timeout " << new_timeout_ms << " ms";
   }
 }
 
@@ -428,35 +429,35 @@ TEST(modes, setpointTimeoutAfterCompleted)
   // changed timeout and for another setpoint type. The next activation sends the timeouts again.
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   mode->rates().setTimeout(std::chrono::milliseconds(100));
   mode->attitude().setTimeout(std::chrono::milliseconds(300));
   ASSERT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 100);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 100);
 
   mode->completed(px4_ros2::Result::Success);  // keeps sending setpoints
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 0);
   mode->rates().setTimeout(std::chrono::milliseconds(250));
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 0);
   mode->useAttitude(true);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 0);
 
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
-  fmu.configs.clear();
+  responder.configs.clear();
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 300);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 300);
   mode->useAttitude(false);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 250);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 250);
 }
 
 TEST(modes, setpointTimeoutOtherTypeAfterCompleted)
@@ -465,27 +466,27 @@ TEST(modes, setpointTimeoutOtherTypeAfterCompleted)
   // timeout still sends 0 for the rest of the activation
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   mode->attitude().setTimeout(std::chrono::milliseconds(300));
   ASSERT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 0);
 
   mode->completed(px4_ros2::Result::Success);  // keeps sending setpoints
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
   mode->useAttitude(true);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 0);
 
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 300);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 300);
 }
 
 TEST(modes, setpointTimeoutSetAfterCompleted)
@@ -493,31 +494,31 @@ TEST(modes, setpointTimeoutSetAfterCompleted)
   // A timeout set after completed() in a mode that had none applies from the next activation on
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
   auto mode = std::make_shared<SetpointTestMode>(*node);
   ASSERT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 0);
 
   mode->completed(px4_ros2::Result::Success);  // keeps sending setpoints
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
-  EXPECT_TRUE(fmu.configs.empty());
+  EXPECT_TRUE(responder.configs.empty());
   mode->rates().setTimeout(std::chrono::milliseconds(100));
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 0);
   mode->attitude().setTimeout(std::chrono::milliseconds(300));
   mode->useAttitude(true);
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeAttitude, 0);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeAttitude, 0);
 
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
   mode->useAttitude(false);
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
-  expectConfigs(fmu, kTypeRates, 100);
+  ASSERT_TRUE(waitForConfig(node, responder, *mode));
+  expectConfigs(responder, kTypeRates, 100);
 }
 
 TEST(modes, setpointTimeoutWarning)
@@ -534,8 +535,8 @@ TEST(modes, setpointTimeoutWarning)
         }
       });
   FakeAutopilot fake_autopilot(node, "");
-  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
-  fmu.reply = false;  // The configuration is resent with every setpoint update
+  SetpointConfigResponder& responder = fake_autopilot.setpointConfigResponder();
+  responder.reply = false;  // The configuration is resent with every setpoint update
   auto mode = std::make_shared<SetpointTestMode>(*node);
   mode->setSetpointUpdateRate(50.f);
   mode->rates().setTimeout(std::chrono::milliseconds(10));
@@ -543,7 +544,7 @@ TEST(modes, setpointTimeoutWarning)
   ASSERT_TRUE(mode->doRegister());
 
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitFor(node, [&fmu] { return fmu.configs.size() >= 5; }));
+  ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 5; }));
   ASSERT_TRUE(waitFor(node, [&warnings] { return !warnings.empty(); }));
   ASSERT_TRUE(waitForUpdates(node, *mode, 5));
   ASSERT_EQ(warnings.size(), 1U);
@@ -560,13 +561,13 @@ TEST(modes, setpointTimeoutWarning)
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
   mode->useAttitude(true);
-  fmu.configs.clear();
+  responder.configs.clear();
   fake_autopilot.setModeAndArm(mode->id());
-  ASSERT_TRUE(waitFor(node, [&fmu] { return fmu.configs.size() >= 5; }));
+  ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 5; }));
   mode->attitude().setTimeout(std::chrono::milliseconds(0));
   ASSERT_TRUE(waitForUpdates(node, *mode, 5));
-  fmu.configs.clear();
-  ASSERT_TRUE(waitFor(node, [&fmu] { return fmu.configs.size() >= 5; }));
-  expectConfigs(fmu, kTypeAttitude, 0);
+  responder.configs.clear();
+  ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 5; }));
+  expectConfigs(responder, kTypeAttitude, 0);
   EXPECT_EQ(warnings.size(), 2U);
 }
