@@ -196,9 +196,9 @@ TEST(modes, setpointConfigReplyAfterDeactivation)
 
 TEST(modes, setpointConfigWithoutTimeout)
 {
-  // Without a setpoint timeout the setpoint configurations are the same as before timeouts existed:
-  // sent for a setpoint type activation and with every setpoint update until the FMU replied,
-  // always with timeout 0, and none from completed()
+  // Without a setpoint timeout: a setpoint configuration is sent for a setpoint type activation and
+  // with every setpoint update until the FMU replied, always with timeout 0, and completed() sends
+  // none
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
   SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
@@ -225,8 +225,8 @@ TEST(modes, setpointConfigWithoutTimeout)
   ASSERT_TRUE(waitForUpdates(node, *mode, 10));
   EXPECT_TRUE(fmu.configs.empty());
 
-  // Activated again without a reply from the FMU: resent with every setpoint update, and no more
-  // once the mode completed and sends no setpoints
+  // Activated again without a reply from the FMU: resent with every setpoint update. Once the mode
+  // completed it is resent until the FMU replied, also if the mode sends no setpoints anymore.
   fake_autopilot.setModeAndArm(0);
   ASSERT_TRUE(waitFor(node, [&mode] { return !mode->isActive(); }));
   fmu.reply = false;
@@ -235,10 +235,14 @@ TEST(modes, setpointConfigWithoutTimeout)
   mode->setSendSetpoints(false);
   mode->completed(px4_ros2::Result::Success);
   ASSERT_TRUE(waitForUpdates(node, *mode, 5));  // Configurations still on their way
-  const auto num_configs = fmu.configs.size();
-  ASSERT_TRUE(waitForUpdates(node, *mode, 20));
-  EXPECT_EQ(fmu.configs.size(), num_configs);
   expectConfigs(fmu, kTypeAttitude, 0);
+  ASSERT_TRUE(waitFor(node, [&fmu] { return fmu.configs.size() >= 3; }));
+  expectConfigs(fmu, kTypeAttitude, 0);
+  fmu.reply = true;
+  ASSERT_TRUE(waitForConfig(node, fmu, *mode));
+  expectConfigs(fmu, kTypeAttitude, 0);
+  ASSERT_TRUE(waitForUpdates(node, *mode, 10));
+  EXPECT_TRUE(fmu.configs.empty());
 }
 
 TEST(modes, setpointTimeoutDefault)

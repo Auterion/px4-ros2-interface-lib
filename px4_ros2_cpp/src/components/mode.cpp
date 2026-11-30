@@ -144,7 +144,6 @@ void ModeBase::callOnActivate()
   RCLCPP_DEBUG(node().get_logger(), "Mode '%s' activated", _registration->name().c_str());
   _is_active = true;
   _completed = false;
-  _setpoint_timeout_disabled = false;
   _setpoint_timeout_warned = false;
   _last_setpoint_update = node().get_clock()->now();
   onActivate();
@@ -186,8 +185,7 @@ void ModeBase::updateSetpointUpdateTimer()
 
             // Setpoint updates resend the configuration until the FMU replied. After completed()
             // the mode might not send setpoints anymore, so resend it from here.
-            if (_setpoint_timeout_disabled && _current_activating_setpoint &&
-                !_setpoint_config_sent) {
+            if (_completed && _current_activating_setpoint && !_setpoint_config_sent) {
               activateSetpointType(_current_activating_setpoint);
             }
           });
@@ -382,7 +380,6 @@ void ModeBase::completed(Result result)
     // the setpoint type in use has one, configure it again, resent like a setpoint type activation
     // until the FMU replied.
     if (_is_active && _configured_setpoint && setpointTimeoutMs(*_configured_setpoint) > 0) {
-      _setpoint_timeout_disabled = true;
       _configured_setpoint->setActive(false);
       activateSetpointType(_configured_setpoint);
     }
