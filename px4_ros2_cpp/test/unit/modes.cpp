@@ -371,6 +371,30 @@ TEST(modes, setpointTimeoutCompleted)
   expectConfigs(fmu, kTypeRates, 150);
 }
 
+TEST(modes, setpointTimeoutCompletedBeforeReply)
+{
+  // completed() while the FMU has not replied to the setpoint configuration yet: timeout 0 is sent
+  // right away. A reply to the earlier configuration must not keep it from going out.
+  auto node = std::make_shared<rclcpp::Node>("test_node");
+  FakeAutopilot fake_autopilot(node, "");
+  SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+  auto mode = std::make_shared<SetpointTestMode>(*node);
+  mode->rates().setTimeout(std::chrono::milliseconds(150));
+  ASSERT_TRUE(mode->doRegister());
+
+  fmu.reply = false;
+  fake_autopilot.setModeAndArm(mode->id());
+  ASSERT_TRUE(waitFor(node, [&fmu] { return !fmu.configs.empty(); }));
+  mode->setSendSetpoints(false);
+  ASSERT_TRUE(waitForUpdates(node, *mode, 2));
+  expectConfigs(fmu, kTypeRates, 150);
+
+  mode->completed(px4_ros2::Result::Success);
+  fmu.sendReply(mode->id(), kTypeRates);
+  ASSERT_TRUE(waitForUpdates(node, *mode, 10));
+  expectConfigs(fmu, kTypeRates, 0);
+}
+
 TEST(modes, setpointTimeoutChangedBeforeCompleted)
 {
   // A timeout changed right before completed(), with no setpoint update in between and none after

@@ -162,7 +162,6 @@ void ModeBase::callOnDeactivate()
   deactivateAllSetpointTypes();
   // A reply that only arrives now must not mark a setpoint type active for the next activation
   _current_activating_setpoint.reset();
-  _configured_setpoint.reset();
   onDeactivate();
   updateSetpointUpdateTimer();
 }
@@ -377,11 +376,19 @@ void ModeBase::completed(Result result)
 
     // The mode might stop sending setpoints now, while it stays selected until another mode takes
     // over: the rest of the activation uses no setpoint timeout (see activateSetpointType()). If
-    // the setpoint type in use has one, configure it again, resent like a setpoint type activation
-    // until the FMU replied.
-    if (_is_active && _configured_setpoint && setpointTimeoutMs(*_configured_setpoint) > 0) {
-      _configured_setpoint->setActive(false);
-      activateSetpointType(_configured_setpoint);
+    // the setpoint type in use (active, or still waiting for the reply of the FMU) has one,
+    // configure it again, resent like a setpoint type activation until the FMU replied.
+    if (_is_active) {
+      for (const auto& setpoint_type : _setpoint_types) {
+        const bool in_use =
+            setpoint_type->isActive() || setpoint_type == _current_activating_setpoint;
+
+        if (in_use && setpointTimeoutMs(*setpoint_type) > 0) {
+          setpoint_type->setActive(false);
+          activateSetpointType(setpoint_type);
+          break;
+        }
+      }
     }
   }
 
@@ -451,7 +458,6 @@ void ModeBase::setSetpointUpdateRateFromSetpointTypes()
 void ModeBase::activateSetpointType(const std::shared_ptr<SetpointBase>& setpoint)
 {
   _current_activating_setpoint = setpoint;
-  _configured_setpoint = setpoint;
   px4_msgs::msg::SetpointConfig setpoint_config{};
   setpoint_config.source_id = static_cast<uint8_t>(id());
   setpoint_config.should_apply = true;
