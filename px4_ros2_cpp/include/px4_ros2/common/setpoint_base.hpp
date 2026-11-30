@@ -63,7 +63,7 @@ class SetpointBase : public std::enable_shared_from_this<SetpointBase> {
    * warning). 0 or a negative value disables it (default), values above 65535 ms are limited to
    * that. FMU versions without support ignore it.
    *
-   * A change while the setpoint type is in use is sent with the next setpoint update.
+   * A change while the setpoint type is in use is sent right away.
    * ModeBase::completed() sets the timeout back to 0 until the mode gets activated again, so the
    * mode can stop sending setpoints once it completed.
    */
@@ -71,7 +71,11 @@ class SetpointBase : public std::enable_shared_from_this<SetpointBase> {
   {
     if (timeout != _timeout) {
       _timeout = timeout;
-      _active = false;  // The next update sends the configuration again
+      if (_active && _should_activate_cb) {
+        // In use: send the configuration again now, the mode might send no setpoint after this
+        _active = false;
+        _should_activate_cb();
+      }
     }
   }
   std::chrono::milliseconds timeout() const { return _timeout; }

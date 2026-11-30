@@ -296,7 +296,7 @@ TEST(modes, setpointTimeoutPerSetpointType)
 
 TEST(modes, setpointTimeoutChanged)
 {
-  // A changed timeout of the setpoint type in use is sent with the next setpoint update, once
+  // A changed timeout of the setpoint type in use is sent, and no more once the FMU replied
   auto node = std::make_shared<rclcpp::Node>("test_node");
   FakeAutopilot fake_autopilot(node, "");
   SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
@@ -369,6 +369,33 @@ TEST(modes, setpointTimeoutCompleted)
   fake_autopilot.setModeAndArm(mode->id());
   ASSERT_TRUE(waitForConfig(node, fmu, *mode));
   expectConfigs(fmu, kTypeRates, 150);
+}
+
+TEST(modes, setpointTimeoutChangedBeforeCompleted)
+{
+  // A timeout changed right before completed(), with no setpoint update in between and none after
+  // it: the FMU still ends up with timeout 0 for the setpoint type in use
+  for (const int new_timeout_ms : {0, 300}) {
+    auto node = std::make_shared<rclcpp::Node>("test_node");
+    FakeAutopilot fake_autopilot(node, "");
+    SetpointConfigResponder& fmu = fake_autopilot.setpointConfigResponder();
+    auto mode = std::make_shared<SetpointTestMode>(*node);
+    mode->rates().setTimeout(std::chrono::milliseconds(150));
+    ASSERT_TRUE(mode->doRegister());
+
+    fake_autopilot.setModeAndArm(mode->id());
+    ASSERT_TRUE(waitForConfig(node, fmu, *mode));
+    expectConfigs(fmu, kTypeRates, 150);
+
+    mode->setSendSetpoints(false);
+    ASSERT_TRUE(waitForUpdates(node, *mode, 2));
+    mode->rates().setTimeout(std::chrono::milliseconds(new_timeout_ms));
+    mode->completed(px4_ros2::Result::Success);
+    ASSERT_TRUE(waitForUpdates(node, *mode, 10));
+    ASSERT_FALSE(fmu.configs.empty()) << "new timeout " << new_timeout_ms << " ms";
+    EXPECT_EQ(fmu.configs.back().type, kTypeRates);
+    EXPECT_EQ(fmu.configs.back().timeout_ms, 0) << "new timeout " << new_timeout_ms << " ms";
+  }
 }
 
 TEST(modes, setpointTimeoutAfterCompleted)
