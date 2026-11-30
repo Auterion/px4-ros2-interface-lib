@@ -85,6 +85,7 @@ class SetpointBase : public std::enable_shared_from_this<SetpointBase> {
     _should_activate_cb = should_activate_cb;
   }
   void setActive(bool active) { _active = active; }
+  bool isActive() const { return _active; }
 
  protected:
   void onUpdate()
