@@ -273,9 +273,8 @@ class ModeBase : public Context {
       _new_setpoint_types;  ///< This stores new setpoints during initialization, until registration
   std::shared_ptr<SetpointBase> _current_activating_setpoint;  ///< Setpoint waiting for a reply
   std::shared_ptr<SetpointBase> _configured_setpoint;  ///< Setpoint last configured while active
-  bool _setpoint_timeout_disabled{false};  ///< completed() set the timeout of the type in use to 0
-  bool _setpoint_config_sent{false};       ///< A SetpointConfig was sent in this setpoint update
-  bool _setpoint_timeout_warned{false};    ///< Warned about a short timeout in this activation
+  bool _setpoint_config_sent{false};     ///< A SetpointConfig was sent in this setpoint update
+  bool _setpoint_timeout_warned{false};  ///< Warned about a short timeout in this activation
 };
 
 /** @}*/
