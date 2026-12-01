@@ -96,6 +96,8 @@ bool Registration::doRegister(const RegistrationSettings& settings)
   request.replace_internal_mode = settings.replace_internal_mode;
   request.activate_mode_immediately = settings.activate_mode_immediately;
   request.not_user_selectable = !settings.user_selectable;
+  request.enable_fallback_mode = settings.enable_fallback_mode;
+  request.fallback_mode = settings.fallback_mode;
   request.px4_ros2_api_version = kLatestPX4ROS2ApiVersion;
 
   std::random_device rd;

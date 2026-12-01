@@ -6,12 +6,14 @@
 #include <gtest/gtest.h>
 
 #include <functional>
+#include <optional>
 #include <px4_msgs/msg/setpoint_config.hpp>
 #include <px4_ros2/components/mode.hpp>
 #include <px4_ros2/components/node_with_mode.hpp>
 #include <px4_ros2/control/setpoint_types/experimental/attitude.hpp>
 #include <px4_ros2/control/setpoint_types/experimental/rates.hpp>
 #include <px4_ros2/odometry/global_position.hpp>
+#include <px4_ros2/utils/message_version.hpp>
 #include <rcl_interfaces/msg/log.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <string>
@@ -570,4 +572,31 @@ TEST(modes, setpointTimeoutWarning)
   ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 5; }));
   expectConfigs(responder, kTypeAttitude, 0);
   EXPECT_EQ(warnings.size(), 2U);
+}
+
+TEST(modes, completedSendsHandoverMode)
+{
+  using ModeCompleted = px4_msgs::msg::ModeCompleted;
+
+  // GIVEN: a registered mode and a subscriber to its completion
+  auto node = std::make_shared<rclcpp::Node>("test_completed_handover");
+  auto mode = std::make_shared<TestMode>(*node);
+  ASSERT_TRUE(mode->doRegister());
+  std::optional<ModeCompleted> received;
+  auto sub = node->create_subscription<ModeCompleted>(
+      "fmu/in/mode_completed" + px4_ros2::getMessageNameVersion<ModeCompleted>(), 1,
+      [&received](ModeCompleted::UniquePtr msg) { received = *msg; });
+
+  // WHEN: the mode completes with Hold as handover mode
+  mode->completed(px4_ros2::Result::Success, px4_ros2::ModeBase::kModeIDLoiter);
+
+  // THEN: the completion carries the handover mode
+  ASSERT_TRUE(waitFor(node, [&received] { return received.has_value(); }));
+  // clang-tidy cannot see the has_value() check inside the lambda (nor through ASSERT_TRUE)
+  if (!received) {
+    FAIL() << "No ModeCompleted message received";
+  }
+  EXPECT_EQ(received->nav_state, mode->id());
+  EXPECT_TRUE(received->enable_handover_mode);
+  EXPECT_EQ(received->handover_mode, px4_ros2::ModeBase::kModeIDLoiter);
 }
