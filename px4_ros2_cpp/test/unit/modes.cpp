@@ -9,6 +9,7 @@
 #include <px4_ros2/components/node_with_mode.hpp>
 #include <px4_ros2/control/setpoint_types/experimental/rates.hpp>
 #include <px4_ros2/odometry/global_position.hpp>
+#include <px4_ros2/utils/message_version.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include "fake_registration.hpp"
@@ -61,4 +62,36 @@ TEST(modes, nodeWithMode)
 
   node_with_mode->getMode().modeRequirements().clearAll();
   EXPECT_FALSE(node_with_mode->getMode().modeRequirements().manual_control);
+}
+
+TEST(modes, completedSendsHandoverMode)
+{
+  using ModeCompleted = px4_msgs::msg::ModeCompleted;
+
+  // GIVEN: a registered mode and a subscriber to its completion
+  auto node = std::make_shared<rclcpp::Node>("test_completed_handover");
+  auto mode = std::make_shared<TestMode>(*node);
+  ASSERT_TRUE(mode->doRegister());
+  auto received = std::make_shared<ModeCompleted>();
+  bool got_message = false;
+  auto sub = node->create_subscription<ModeCompleted>(
+      "fmu/in/mode_completed" + px4_ros2::getMessageNameVersion<ModeCompleted>(), 1,
+      [received, &got_message](ModeCompleted::UniquePtr msg) {
+        *received = *msg;
+        got_message = true;
+      });
+
+  // WHEN: the mode completes with Hold as handover mode
+  mode->completed(px4_ros2::Result::Success, px4_ros2::ModeBase::kModeIDLoiter);
+  static constexpr auto kTimeout = std::chrono::seconds(3);
+  const auto start = std::chrono::steady_clock::now();
+  while (!got_message && std::chrono::steady_clock::now() - start < kTimeout) {
+    rclcpp::spin_some(node);
+  }
+
+  // THEN: the completion carries the handover mode
+  ASSERT_TRUE(got_message);
+  EXPECT_EQ(received->nav_state, mode->id());
+  EXPECT_TRUE(received->enable_handover_mode);
+  EXPECT_EQ(received->handover_mode, px4_ros2::ModeBase::kModeIDLoiter);
 }

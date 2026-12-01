@@ -107,3 +107,52 @@ INSTANTIATE_TEST_SUITE_P(Executors, RegistrationTest, testing::Bool(),
                          [](const testing::TestParamInfo<bool>& info) {
                            return info.param ? "MultiThreaded" : "SingleThreaded";
                          });
+
+TEST(RegistrationFallbackModeTest, SendsFallbackMode)
+{
+  using Request = px4_msgs::msg::RegisterExtComponentRequest;
+
+  // GIVEN: a fake FMU that replies to registrations and keeps the last request
+  const std::string topic_prefix = "/test_registration_fallback/";
+  auto node = std::make_shared<rclcpp::Node>("test_registration_fallback");
+  auto responder_node = std::make_shared<rclcpp::Node>("registration_fallback_responder");
+  auto reply_pub = responder_node->create_publisher<px4_msgs::msg::RegisterExtComponentReply>(
+      topic_prefix + "fmu/out/register_ext_component_reply" +
+          px4_ros2::getMessageNameVersion<px4_msgs::msg::RegisterExtComponentReply>(),
+      rclcpp::QoS(1).best_effort());
+  auto received = std::make_shared<Request>();
+  auto request_sub = responder_node->create_subscription<Request>(
+      topic_prefix + "fmu/in/register_ext_component_request" +
+          px4_ros2::getMessageNameVersion<Request>(),
+      rclcpp::QoS(1), [reply_pub, received](Request::UniquePtr request) {
+        *received = *request;
+        px4_msgs::msg::RegisterExtComponentReply reply{};
+        reply.request_id = request->request_id;
+        reply.name = request->name;
+        reply.px4_ros2_api_version = request->px4_ros2_api_version;
+        reply.success = true;
+        reply.arming_check_id = 1;
+        reply.mode_id = 100;
+        reply_pub->publish(reply);
+      });
+  rclcpp::executors::SingleThreadedExecutor responder_executor;
+  responder_executor.add_node(responder_node);
+  std::thread spin_thread([&responder_executor]() { responder_executor.spin(); });
+
+  // WHEN: registering a mode with a fallback mode
+  Registration registration(*node, topic_prefix);
+  RegistrationSettings settings{};
+  settings.name = "Fallback Mode";
+  settings.register_arming_check = true;
+  settings.register_mode = true;
+  settings.enable_fallback_mode = true;
+  settings.fallback_mode = px4_ros2::ModeBase::kModeIDRtl;
+  const bool registered = registration.doRegister(settings);
+  responder_executor.cancel();
+  spin_thread.join();
+
+  // THEN: the request carries the fallback mode
+  ASSERT_TRUE(registered);
+  EXPECT_TRUE(received->enable_fallback_mode);
+  EXPECT_EQ(received->fallback_mode, px4_ros2::ModeBase::kModeIDRtl);
+}
