@@ -24,6 +24,9 @@ struct RegistrationSettings {
   px4_ros2::ModeBase::ModeID replace_internal_mode{};
   bool activate_mode_immediately{false};
   bool user_selectable{true};
+
+  bool enable_fallback_mode{false};
+  px4_ros2::ModeBase::ModeID fallback_mode{};
 };
 
 class Registration {

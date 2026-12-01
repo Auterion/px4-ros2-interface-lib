@@ -97,6 +97,7 @@ class ModeBase : public Context {
     ModeID replace_internal_mode{kModeIDInvalid};  ///< Can be used to replace an fmu-internal mode
     bool prevent_arming{false};                    ///< Prevent arming while in this mode
     bool user_selectable{true};                    ///< If true, the mode is selectable by the user
+    ModeID fallback_mode{kModeIDInvalid};  ///< Mode to switch to if this one becomes unresponsive
 
     Settings& activateEvenWhileDisarmed(bool activate)
     {
@@ -116,6 +117,11 @@ class ModeBase : public Context {
     Settings& userSelectable(bool selectable)
     {
       user_selectable = selectable;
+      return *this;
+    }
+    Settings& fallbackMode(ModeID mode)
+    {
+      fallback_mode = mode;
       return *this;
     }
   };
@@ -167,8 +173,10 @@ class ModeBase : public Context {
    * The setpoint timeouts of the mode (SetpointBase::setTimeout()) are set back to 0 until the
    * mode gets activated again.
    * @param result
+   * @param handover_mode PX4 switches to this mode if no mode executor is in charge (an executor
+   * decides itself what comes next), and if the mode can run.
    */
-  void completed(Result result);
+  void completed(Result result, ModeID handover_mode = kModeIDInvalid);
 
   // Properties & state
 

@@ -67,7 +67,8 @@ void bindMode(py::module& m)
       .def("update_setpoint", &px4_ros2::ModeBase::updateSetpoint)
       .def("id", &px4_ros2::ModeBase::id)
       .def("completed", &px4_ros2::ModeBase::completed,
-           py::arg("result") = px4_ros2::Result::Success);
+           py::arg("result") = px4_ros2::Result::Success,
+           py::arg("handover_mode") = px4_ros2::ModeBase::kModeIDInvalid);
 
   // Constructor
   mode_base.def(
