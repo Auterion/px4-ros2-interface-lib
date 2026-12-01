@@ -123,6 +123,11 @@ RegistrationSettings ModeBase::getRegistrationSettings() const
 
   settings.user_selectable = _settings.user_selectable;
 
+  if (_settings.fallback_mode != kModeIDInvalid) {
+    settings.enable_fallback_mode = true;
+    settings.fallback_mode = _settings.fallback_mode;
+  }
+
   return settings;
 }
 
@@ -341,7 +346,7 @@ void ModeBase::deferFailsafes(bool enabled, int timeout_s)
   _config_overrides.deferFailsafes(enabled, timeout_s);
 }
 
-void ModeBase::completed(Result result)
+void ModeBase::completed(Result result, ModeID handover_mode)
 {
   if (_completed) {
     RCLCPP_DEBUG_ONCE(node().get_logger(), "Mode '%s': completed was already called",
@@ -353,6 +358,10 @@ void ModeBase::completed(Result result)
   mode_completed.nav_state = static_cast<uint8_t>(id());
   mode_completed.result = static_cast<uint8_t>(result);
   mode_completed.timestamp = 0;  // Let PX4 set the timestamp
+  if (handover_mode != kModeIDInvalid) {
+    mode_completed.enable_handover_mode = true;
+    mode_completed.handover_mode = handover_mode;
+  }
   _mode_completed_pub->publish(mode_completed);
   _completed = true;
 }
