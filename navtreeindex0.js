@@ -160,6 +160,7 @@ var NAVTREEINDEX0 =
 "classpx4__ros2_1_1RatesSetpointType.html":[4,1,0,0,1],
 "classpx4__ros2_1_1RatesSetpointType.html#a0f12017d755e795e51e7e7658be02b06":[4,1,0,0,1,0],
 "classpx4__ros2_1_1SetpointBase.html":[5,0,0,54],
+"classpx4__ros2_1_1SetpointBase.html#a5c4821c4f76662a43a42a40bdea16d23":[5,0,0,54,2],
 "classpx4__ros2_1_1SetpointBase.html#a65b428ecf84a17748f465e83cdaca388":[5,0,0,54,0],
 "classpx4__ros2_1_1SetpointBase.html#af1c423de98d0153845d7da63d266fba2":[5,0,0,54,1],
 "classpx4__ros2_1_1Subscription.html":[4,4,6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "dir_b95b01a0d2d44bddfe38398b1ce0aec3.html":[6,0,0,0,0,2,0,0],
 "dir_c3a1ca34fb0d28381f6299aad0cfd778.html":[6,0,0,0,0,3],
 "dir_cc7c13f17ffdd9c3833a1819211ef352.html":[6,0,0,0,0],
-"dir_d1dda7f20f06ab1d178bd8bb6fbf43b9.html":[6,0,0,0,0,3,1,0],
-"dir_d8c246b4519c76880b005904e7f70a72.html":[6,0,0,0,0,3,0]
+"dir_d1dda7f20f06ab1d178bd8bb6fbf43b9.html":[6,0,0,0,0,3,1,0]
 };

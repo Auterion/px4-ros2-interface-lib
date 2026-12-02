@@ -146,12 +146,20 @@ std::shared_ptr&lt; <a class="el" href="classpx4__ros2_1_1SetpointBase.html">Set
 <tr class="memitem:afe64e6e90b4e0be36573bfbfe330f6b4" id="r_afe64e6e90b4e0be36573bfbfe330f6b4"><td class="memItemLeft" align="right" valign="top"><a id="afe64e6e90b4e0be36573bfbfe330f6b4" name="afe64e6e90b4e0be36573bfbfe330f6b4"></a>
 virtual float&#160;</td><td class="memItemRight" valign="bottom"><b>desiredUpdateRateHz</b> ()</td></tr>
 <tr class="separator:afe64e6e90b4e0be36573bfbfe330f6b4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5c4821c4f76662a43a42a40bdea16d23" id="r_a5c4821c4f76662a43a42a40bdea16d23"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classpx4__ros2_1_1SetpointBase.html#a5c4821c4f76662a43a42a40bdea16d23">setTimeout</a> (std::chrono::milliseconds timeout)</td></tr>
+<tr class="separator:a5c4821c4f76662a43a42a40bdea16d23"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30e414fd2d424b6b5fe41e3e3261e9b6" id="r_a30e414fd2d424b6b5fe41e3e3261e9b6"><td class="memItemLeft" align="right" valign="top"><a id="a30e414fd2d424b6b5fe41e3e3261e9b6" name="a30e414fd2d424b6b5fe41e3e3261e9b6"></a>
+std::chrono::milliseconds&#160;</td><td class="memItemRight" valign="bottom"><b>timeout</b> () const</td></tr>
+<tr class="separator:a30e414fd2d424b6b5fe41e3e3261e9b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5a6a03ef3756553333d467cd52825768" id="r_a5a6a03ef3756553333d467cd52825768"><td class="memItemLeft" align="right" valign="top"><a id="a5a6a03ef3756553333d467cd52825768" name="a5a6a03ef3756553333d467cd52825768"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>setShouldActivateCallback</b> (const ShouldActivateCB &amp;should_activate_cb)</td></tr>
 <tr class="separator:a5a6a03ef3756553333d467cd52825768"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a495f39a6f409a2404d72235fade99c4d" id="r_a495f39a6f409a2404d72235fade99c4d"><td class="memItemLeft" align="right" valign="top"><a id="a495f39a6f409a2404d72235fade99c4d" name="a495f39a6f409a2404d72235fade99c4d"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>setActive</b> (bool active)</td></tr>
 <tr class="separator:a495f39a6f409a2404d72235fade99c4d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a67f4868bd0b709f72a8f4728f31ee12c" id="r_a67f4868bd0b709f72a8f4728f31ee12c"><td class="memItemLeft" align="right" valign="top"><a id="a67f4868bd0b709f72a8f4728f31ee12c" name="a67f4868bd0b709f72a8f4728f31ee12c"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>isActive</b> () const</td></tr>
+<tr class="separator:a67f4868bd0b709f72a8f4728f31ee12c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
@@ -220,6 +228,34 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>onUpdate</b> ()</td><
 <p>Returns one of px4_msgs::msg::SetpointType::TYPE_* </p>
 
 <p>Implemented in <a class="el" href="classpx4__ros2_1_1DirectActuatorsSetpointType.html#aaadf1f8c0f7c003963550ddcdc1d47a6">px4_ros2::DirectActuatorsSetpointType</a>, <a class="el" href="classpx4__ros2_1_1AttitudeSetpointType.html#a80a3fa7daa98b4a2cc092e24ff399c8c">px4_ros2::AttitudeSetpointType</a>, <a class="el" href="classpx4__ros2_1_1RatesSetpointType.html#a0f12017d755e795e51e7e7658be02b06">px4_ros2::RatesSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehicleCourseSetpointType.html#a849f63a60369f14da9febf6a859734c2">px4_ros2::SurfaceVehicleCourseSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehiclePositionSetpointType.html#ab7ca7f146861ba780580cfc2e9edd831">px4_ros2::SurfaceVehiclePositionSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehicleSpeedAttitudeSetpointType.html#a7f88721a712a8142f07597529ed53efb">px4_ros2::SurfaceVehicleSpeedAttitudeSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehicleSpeedRateSetpointType.html#ad9c63d791816d3c77204b9661ba7d520">px4_ros2::SurfaceVehicleSpeedRateSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehicleSpeedSteeringSetpointType.html#aee42444199a743157a92e61be05ef31b">px4_ros2::SurfaceVehicleSpeedSteeringSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehicleThrustAttitudeSetpointType.html#a12ecbf0da2e2129ad1c65b2433485e5f">px4_ros2::SurfaceVehicleThrustAttitudeSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehicleThrustRateSetpointType.html#ac2bc603b78f17bc8b21c5f4bf181ed5a">px4_ros2::SurfaceVehicleThrustRateSetpointType</a>, <a class="el" href="classpx4__ros2_1_1SurfaceVehicleThrustSteeringSetpointType.html#a0a4f76399fe00d82d75e7cefb0003175">px4_ros2::SurfaceVehicleThrustSteeringSetpointType</a>, <a class="el" href="classpx4__ros2_1_1TrajectorySetpointType.html#a5df20e11506fd18717734883170fd154">px4_ros2::TrajectorySetpointType</a>, <a class="el" href="classpx4__ros2_1_1FwLateralLongitudinalSetpointType.html#a9af38115dc10e7aba0de51d0944f2482">px4_ros2::FwLateralLongitudinalSetpointType</a>, and <a class="el" href="classpx4__ros2_1_1MulticopterGotoSetpointType.html#a6a96437226f98f3d2674e6fa33a46288">px4_ros2::MulticopterGotoSetpointType</a>.</p>
+
+</div>
+</div>
+<a id="a5c4821c4f76662a43a42a40bdea16d23" name="a5c4821c4f76662a43a42a40bdea16d23"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c4821c4f76662a43a42a40bdea16d23">&#9670;&#160;</a></span>setTimeout()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void px4_ros2::SetpointBase::setTimeout </td>
+          <td>(</td>
+          <td class="paramtype">std::chrono::milliseconds&#160;</td>
+          <td class="paramname"><em>timeout</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Setpoint timeout. If the mode is active with this setpoint type, the vehicle is armed and not landed, and the FMU receives no setpoint for longer than this, the FMU handles the mode like an unresponsive one (a failsafe, or the internal mode for a replacement). Use several update periods of the setpoint (a timeout shorter than the update interval of the mode logs a warning). 0 or a negative value disables it (default), values above 65535 ms are limited to that. FMU versions without support ignore it.</p>
+<p>A change while the setpoint type is in use is sent right away. <a class="el" href="classpx4__ros2_1_1ModeBase.html#aeaf45e63d78cdcf8d558152755c764c7">ModeBase::completed()</a> sets the timeout back to 0 until the mode gets activated again, so the mode can stop sending setpoints once it completed. </p>
 
 </div>
 </div>

@@ -280,7 +280,7 @@ class&#160;</td><td class="memItemRight" valign="bottom"><b>ModeExecutorBase</b>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Mode completed signal. Call this when the mode is finished. A mode might never call this, but modes like RTL, Land or Takeoff are expected to signal their completion. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Mode completed signal. Call this when the mode is finished. A mode might never call this, but modes like RTL, Land or Takeoff are expected to signal their completion. The setpoint timeouts of the mode (<a class="el" href="classpx4__ros2_1_1SetpointBase.html#a5c4821c4f76662a43a42a40bdea16d23">SetpointBase::setTimeout()</a>) are set back to 0 until the mode gets activated again. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">result</td><td></td></tr>
   </table>
