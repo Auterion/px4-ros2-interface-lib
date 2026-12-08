@@ -196,150 +196,156 @@ $(document).ready(function(){initNavTree('mode_8hpp_source.html',''); initResiza
 <div class="line"><a id="l00097" name="l00097"></a><span class="lineno"><a class="line" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af61499f0183e347cb580407d64b4c3cd">   97</a></span>    <a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af61499f0183e347cb580407d64b4c3cd">replace_internal_mode</a>{kModeIDInvalid};  </div>
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno"><a class="line" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af0c8bbc8a1efa05df29166c0dfd21412">   98</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af0c8bbc8a1efa05df29166c0dfd21412">prevent_arming</a>{<span class="keyword">false</span>};                    </div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno"><a class="line" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#a60cf6c9cfa550c8bb8129857ff86d3e7">   99</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#a60cf6c9cfa550c8bb8129857ff86d3e7">user_selectable</a>{<span class="keyword">true</span>};                    </div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <a class="code hl_struct" href="structpx4__ros2_1_1ModeBase_1_1Settings.html">Settings</a>&amp; activateEvenWhileDisarmed(<span class="keywordtype">bool</span> activate)</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    {</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ab9b70687e48871121d6e239e6c52c8f0">activate_even_while_disarmed</a> = activate;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    }</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    Settings&amp; replaceInternalMode(<a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> mode)</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    {</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af61499f0183e347cb580407d64b4c3cd">replace_internal_mode</a> = mode;</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    }</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    Settings&amp; preventArming(<span class="keywordtype">bool</span> prevent)</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    {</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af0c8bbc8a1efa05df29166c0dfd21412">prevent_arming</a> = prevent;</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    }</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    Settings&amp; userSelectable(<span class="keywordtype">bool</span> selectable)</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    {</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#a60cf6c9cfa550c8bb8129857ff86d3e7">user_selectable</a> = selectable;</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    }</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>  };</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno"><a class="line" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ac86d7071b76ece91840d3fe55f11aba3">  100</a></span>    <a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ac86d7071b76ece91840d3fe55f11aba3">fallback_mode</a>{kModeIDInvalid};  </div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    <a class="code hl_struct" href="structpx4__ros2_1_1ModeBase_1_1Settings.html">Settings</a>&amp; activateEvenWhileDisarmed(<span class="keywordtype">bool</span> activate)</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    {</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ab9b70687e48871121d6e239e6c52c8f0">activate_even_while_disarmed</a> = activate;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    }</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    Settings&amp; replaceInternalMode(<a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> mode)</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    {</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af61499f0183e347cb580407d64b4c3cd">replace_internal_mode</a> = mode;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    }</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    Settings&amp; preventArming(<span class="keywordtype">bool</span> prevent)</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    {</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af0c8bbc8a1efa05df29166c0dfd21412">prevent_arming</a> = prevent;</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    }</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    Settings&amp; userSelectable(<span class="keywordtype">bool</span> selectable)</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    {</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#a60cf6c9cfa550c8bb8129857ff86d3e7">user_selectable</a> = selectable;</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    }</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    Settings&amp; fallbackMode(<a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> mode)</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    {</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>      <a class="code hl_variable" href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ac86d7071b76ece91840d3fe55f11aba3">fallback_mode</a> = mode;</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    }</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>  };</div>
 </div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>  ModeBase(rclcpp::Node&amp; node, Settings settings, <span class="keyword">const</span> std::string&amp; topic_namespace_prefix = <span class="stringliteral">&quot;&quot;</span>);</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>  ModeBase(<span class="keyword">const</span> ModeBase&amp;) = <span class="keyword">delete</span>;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  <span class="keyword">virtual</span> ~ModeBase();</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span> </div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a80f5091b038153c411945a60d22e2e9e">  132</a></span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a80f5091b038153c411945a60d22e2e9e">doRegister</a>();</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span> </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a0ade69096e84ecd7e805c0b2a5f3ef80">  137</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a0ade69096e84ecd7e805c0b2a5f3ef80">checkArmingAndRunConditions</a>(<a class="code hl_class" href="classpx4__ros2_1_1HealthAndArmingCheckReporter.html">HealthAndArmingCheckReporter</a>&amp; reporter) {}</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span> </div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#ae6162686d64b89a1f3a1e7b8ec3d8e52">  142</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#ae6162686d64b89a1f3a1e7b8ec3d8e52">onActivate</a>() {}</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span> </div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a0b58be1410b9d883675f44df7b9f7dbb">  147</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a0b58be1410b9d883675f44df7b9f7dbb">onDeactivate</a>() {}</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#ad57ddac27632b0d0a108b9e3c2c18e65">  153</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#ad57ddac27632b0d0a108b9e3c2c18e65">onFailsafeDeferred</a>() {}</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span> </div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  ModeBase(rclcpp::Node&amp; node, Settings settings, <span class="keyword">const</span> std::string&amp; topic_namespace_prefix = <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>  ModeBase(<span class="keyword">const</span> ModeBase&amp;) = <span class="keyword">delete</span>;</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>  <span class="keyword">virtual</span> ~ModeBase();</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a80f5091b038153c411945a60d22e2e9e">  138</a></span>  <span class="keywordtype">bool</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a80f5091b038153c411945a60d22e2e9e">doRegister</a>();</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span> </div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a0ade69096e84ecd7e805c0b2a5f3ef80">  143</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a0ade69096e84ecd7e805c0b2a5f3ef80">checkArmingAndRunConditions</a>(<a class="code hl_class" href="classpx4__ros2_1_1HealthAndArmingCheckReporter.html">HealthAndArmingCheckReporter</a>&amp; reporter) {}</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span> </div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#ae6162686d64b89a1f3a1e7b8ec3d8e52">  148</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#ae6162686d64b89a1f3a1e7b8ec3d8e52">onActivate</a>() {}</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span> </div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a0b58be1410b9d883675f44df7b9f7dbb">  153</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a0b58be1410b9d883675f44df7b9f7dbb">onDeactivate</a>() {}</div>
 <div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span> </div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a3d8ba94373de2a1c5bf0edaac7263ab1">  160</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a3d8ba94373de2a1c5bf0edaac7263ab1">setSetpointUpdateRate</a>(<span class="keywordtype">float</span> rate_hz);</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> updateSetpoint(<span class="keywordtype">float</span> dt_s) {}</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span> </div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#aeaf45e63d78cdcf8d558152755c764c7">  171</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#aeaf45e63d78cdcf8d558152755c764c7">completed</a>(<a class="code hl_enumeration" href="group__components.html#ga0d5805242f91956fd51e243091367f77">Result</a> result);</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span> </div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>  <span class="comment">// Properties &amp; state</span></div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span> </div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>  <a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> id() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>  <span class="keywordtype">bool</span> isArmed()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> _is_armed; }</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span> </div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>  <span class="keywordtype">bool</span> isActive()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> _is_active; }</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#ad57ddac27632b0d0a108b9e3c2c18e65">  159</a></span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#ad57ddac27632b0d0a108b9e3c2c18e65">onFailsafeDeferred</a>() {}</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span> </div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a3d8ba94373de2a1c5bf0edaac7263ab1">  166</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a3d8ba94373de2a1c5bf0edaac7263ab1">setSetpointUpdateRate</a>(<span class="keywordtype">float</span> rate_hz);</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span> </div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>  <span class="keyword">virtual</span> <span class="keywordtype">void</span> updateSetpoint(<span class="keywordtype">float</span> dt_s) {}</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a5d3f4c5ba245b14a979c2c75e5bf3b7b">  179</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a5d3f4c5ba245b14a979c2c75e5bf3b7b">completed</a>(<a class="code hl_enumeration" href="group__components.html#ga0d5805242f91956fd51e243091367f77">Result</a> result, <a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> handover_mode = kModeIDInvalid);</div>
 <div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span> </div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>  ConfigOverrides&amp; configOverrides() { <span class="keywordflow">return</span> _config_overrides; }</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>  <span class="comment">// Properties &amp; state</span></div>
 <div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span> </div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#ad5430cb2b6f451abdfb2ece2cd8a98a0">  201</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#ad5430cb2b6f451abdfb2ece2cd8a98a0">deferFailsafes</a>(<span class="keywordtype">bool</span> enabled, <span class="keywordtype">int</span> timeout_s = 0);</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span> </div>
-<div class="line"><a id="l00207" name="l00207"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a17b113bb5b177240cb270d0d0c0b501f">  207</a></span>  <a class="code hl_struct" href="structpx4__ros2_1_1RequirementFlags.html">RequirementFlags</a>&amp; <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a17b113bb5b177240cb270d0d0c0b501f">modeRequirements</a>() { <span class="keywordflow">return</span> _health_and_arming_checks.modeRequirements(); }</div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span> </div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span> <span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>  <span class="keywordtype">void</span> setSkipMessageCompatibilityCheck() { _skip_message_compatibility_check = <span class="keyword">true</span>; }</div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>  <span class="keywordtype">void</span> setSkipSetpointCheck() { _skip_setpoint_check = <span class="keyword">true</span>; }</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>  <span class="keywordtype">void</span> overrideRegistration(<span class="keyword">const</span> std::shared_ptr&lt;Registration&gt;&amp; registration);</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span> </div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>  <span class="keywordtype">void</span> disableWatchdogTimer() { _health_and_arming_checks.disableWatchdogTimer(); }</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span> </div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>  <span class="keywordtype">void</span> setWatchdogTimeoutCallback(HealthAndArmingChecks::WatchdogTimeoutCallback callback)</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>  {</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    _health_and_arming_checks.<a class="code hl_function" href="classpx4__ros2_1_1HealthAndArmingChecks.html#a1b546f860a4df0d85d4a32ccbbd3baa7">setWatchdogTimeoutCallback</a>(std::move(callback));</div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>  }</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>  <span class="keywordtype">bool</span> defaultMessageCompatibilityCheck();</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span> </div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>  <span class="keywordtype">void</span> addSetpointType(SetpointBase* setpoint) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>  <span class="keywordtype">void</span> setRequirement(<span class="keyword">const</span> RequirementFlags&amp; requirement_flags) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>  <span class="keyword">friend</span> <span class="keyword">class </span>ModeExecutorBase;</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>  RegistrationSettings getRegistrationSettings() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>  <span class="keywordtype">void</span> onAboutToRegister();</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>  <span class="keywordtype">bool</span> onRegistered();</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>  <span class="keywordtype">void</span> unsubscribeVehicleStatus();</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>  <span class="keywordtype">void</span> vehicleStatusUpdated(<span class="keyword">const</span> px4_msgs::msg::VehicleStatus::UniquePtr&amp; msg,</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>                            <span class="keywordtype">bool</span> do_not_activate = <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span> </div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  <span class="keywordtype">void</span> callOnActivate();</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>  <span class="keywordtype">void</span> callOnDeactivate();</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span> </div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>  <span class="keywordtype">void</span> updateSetpointUpdateTimer();</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  <span class="keywordtype">void</span> checkSetpointCompatibilityAndRequirements();</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>  <span class="keywordtype">void</span> setSetpointUpdateRateFromSetpointTypes();</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>  <span class="keywordtype">void</span> activateSetpointType(<span class="keyword">const</span> std::shared_ptr&lt;SetpointBase&gt;&amp; setpoint);</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>  <span class="keywordtype">void</span> deactivateAllSetpointTypes();</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span> </div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>  std::shared_ptr&lt;Registration&gt; _registration;</div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span> </div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>  <span class="keyword">const</span> Settings _settings;</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>  <span class="keywordtype">bool</span> _skip_message_compatibility_check{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>  <span class="keywordtype">bool</span> _skip_setpoint_check{<span class="keyword">false</span>};  </div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span> </div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>  HealthAndArmingChecks _health_and_arming_checks;</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>  <a class="code hl_typedef" href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">ModeID</a> id() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span> </div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>  <span class="keywordtype">bool</span> isArmed()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> _is_armed; }</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span> </div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>  <span class="keywordtype">bool</span> isActive()<span class="keyword"> const </span>{ <span class="keywordflow">return</span> _is_active; }</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span> </div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>  ConfigOverrides&amp; configOverrides() { <span class="keywordflow">return</span> _config_overrides; }</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span> </div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#ad5430cb2b6f451abdfb2ece2cd8a98a0">  209</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#ad5430cb2b6f451abdfb2ece2cd8a98a0">deferFailsafes</a>(<span class="keywordtype">bool</span> enabled, <span class="keywordtype">int</span> timeout_s = 0);</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span> </div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno"><a class="line" href="classpx4__ros2_1_1ModeBase.html#a17b113bb5b177240cb270d0d0c0b501f">  215</a></span>  <a class="code hl_struct" href="structpx4__ros2_1_1RequirementFlags.html">RequirementFlags</a>&amp; <a class="code hl_function" href="classpx4__ros2_1_1ModeBase.html#a17b113bb5b177240cb270d0d0c0b501f">modeRequirements</a>() { <span class="keywordflow">return</span> _health_and_arming_checks.modeRequirements(); }</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span> </div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span> <span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>  <span class="keywordtype">void</span> setSkipMessageCompatibilityCheck() { _skip_message_compatibility_check = <span class="keyword">true</span>; }</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>  <span class="keywordtype">void</span> setSkipSetpointCheck() { _skip_setpoint_check = <span class="keyword">true</span>; }</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>  <span class="keywordtype">void</span> overrideRegistration(<span class="keyword">const</span> std::shared_ptr&lt;Registration&gt;&amp; registration);</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span> </div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>  <span class="keywordtype">void</span> disableWatchdogTimer() { _health_and_arming_checks.disableWatchdogTimer(); }</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> </div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>  <span class="keywordtype">void</span> setWatchdogTimeoutCallback(HealthAndArmingChecks::WatchdogTimeoutCallback callback)</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>  {</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    _health_and_arming_checks.<a class="code hl_function" href="classpx4__ros2_1_1HealthAndArmingChecks.html#a1b546f860a4df0d85d4a32ccbbd3baa7">setWatchdogTimeoutCallback</a>(std::move(callback));</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>  }</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span> </div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>  <span class="keywordtype">bool</span> defaultMessageCompatibilityCheck();</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span> </div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>  <span class="keywordtype">void</span> addSetpointType(SetpointBase* setpoint) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>  <span class="keywordtype">void</span> setRequirement(<span class="keyword">const</span> RequirementFlags&amp; requirement_flags) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span> </div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>  <span class="keyword">friend</span> <span class="keyword">class </span>ModeExecutorBase;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  RegistrationSettings getRegistrationSettings() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>  <span class="keywordtype">void</span> onAboutToRegister();</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>  <span class="keywordtype">bool</span> onRegistered();</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span> </div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  <span class="keywordtype">void</span> unsubscribeVehicleStatus();</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  <span class="keywordtype">void</span> vehicleStatusUpdated(<span class="keyword">const</span> px4_msgs::msg::VehicleStatus::UniquePtr&amp; msg,</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>                            <span class="keywordtype">bool</span> do_not_activate = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span> </div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>  <span class="keywordtype">void</span> callOnActivate();</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>  <span class="keywordtype">void</span> callOnDeactivate();</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span> </div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>  <span class="keywordtype">void</span> updateSetpointUpdateTimer();</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span> </div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>  <span class="keywordtype">void</span> checkSetpointCompatibilityAndRequirements();</div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>  <span class="keywordtype">void</span> setSetpointUpdateRateFromSetpointTypes();</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>  <span class="keywordtype">void</span> activateSetpointType(<span class="keyword">const</span> std::shared_ptr&lt;SetpointBase&gt;&amp; setpoint);</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span>  <span class="keywordtype">void</span> deactivateAllSetpointTypes();</div>
 <div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span> </div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>  rclcpp::Publisher&lt;px4_msgs::msg::ModeCompleted&gt;::SharedPtr _mode_completed_pub;</div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>  rclcpp::Publisher&lt;px4_msgs::msg::SetpointConfig&gt;::SharedPtr _setpoint_config_pub;</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>  SharedSubscriptionCallbackInstance _setpoint_config_reply_sub_cb;</div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span> </div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>  SharedSubscriptionCallbackInstance _vehicle_status_sub_cb;</div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span>  std::shared_ptr&lt;Registration&gt; _registration;</div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span> </div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span>  <span class="keyword">const</span> Settings _settings;</div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>  <span class="keywordtype">bool</span> _skip_message_compatibility_check{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span>  <span class="keywordtype">bool</span> _skip_setpoint_check{<span class="keyword">false</span>};  </div>
 <div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span> </div>
-<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>  <span class="keywordtype">bool</span> _is_active{<span class="keyword">false</span>};  </div>
-<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span>  <span class="keywordtype">bool</span> _is_armed{<span class="keyword">false</span>};   </div>
-<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>  <span class="keywordtype">bool</span> _completed{<span class="keyword">false</span>};  </div>
-<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span> </div>
-<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>  <span class="keywordtype">float</span> _setpoint_update_rate_hz{0.f};</div>
-<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span>  rclcpp::TimerBase::SharedPtr _setpoint_update_timer;</div>
-<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>  rclcpp::Time _last_setpoint_update{};</div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span>  HealthAndArmingChecks _health_and_arming_checks;</div>
+<div class="line"><a id="l00261" name="l00261"></a><span class="lineno">  261</span> </div>
+<div class="line"><a id="l00262" name="l00262"></a><span class="lineno">  262</span>  rclcpp::Publisher&lt;px4_msgs::msg::ModeCompleted&gt;::SharedPtr _mode_completed_pub;</div>
+<div class="line"><a id="l00263" name="l00263"></a><span class="lineno">  263</span>  rclcpp::Publisher&lt;px4_msgs::msg::SetpointConfig&gt;::SharedPtr _setpoint_config_pub;</div>
+<div class="line"><a id="l00264" name="l00264"></a><span class="lineno">  264</span>  SharedSubscriptionCallbackInstance _setpoint_config_reply_sub_cb;</div>
+<div class="line"><a id="l00265" name="l00265"></a><span class="lineno">  265</span> </div>
+<div class="line"><a id="l00266" name="l00266"></a><span class="lineno">  266</span>  SharedSubscriptionCallbackInstance _vehicle_status_sub_cb;</div>
 <div class="line"><a id="l00267" name="l00267"></a><span class="lineno">  267</span> </div>
-<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>  ConfigOverrides _config_overrides;</div>
-<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>  uint8_t _prev_failsafe_defer_state{px4_msgs::msg::VehicleStatus::FAILSAFE_DEFER_STATE_DISABLED};</div>
-<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span> </div>
-<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span>  std::vector&lt;std::shared_ptr&lt;SetpointBase&gt;&gt; _setpoint_types;</div>
-<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>  std::vector&lt;SetpointBase*&gt;</div>
-<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>      _new_setpoint_types;  </div>
-<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>  std::shared_ptr&lt;SetpointBase&gt; _current_activating_setpoint;  </div>
-<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span>  <span class="keywordtype">bool</span> _setpoint_config_sent{<span class="keyword">false</span>};     </div>
-<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>  <span class="keywordtype">bool</span> _setpoint_timeout_warned{<span class="keyword">false</span>};  </div>
-<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>};</div>
-</div>
+<div class="line"><a id="l00268" name="l00268"></a><span class="lineno">  268</span>  <span class="keywordtype">bool</span> _is_active{<span class="keyword">false</span>};  </div>
+<div class="line"><a id="l00269" name="l00269"></a><span class="lineno">  269</span>  <span class="keywordtype">bool</span> _is_armed{<span class="keyword">false</span>};   </div>
+<div class="line"><a id="l00270" name="l00270"></a><span class="lineno">  270</span>  <span class="keywordtype">bool</span> _completed{<span class="keyword">false</span>};  </div>
+<div class="line"><a id="l00271" name="l00271"></a><span class="lineno">  271</span> </div>
+<div class="line"><a id="l00272" name="l00272"></a><span class="lineno">  272</span>  <span class="keywordtype">float</span> _setpoint_update_rate_hz{0.f};</div>
+<div class="line"><a id="l00273" name="l00273"></a><span class="lineno">  273</span>  rclcpp::TimerBase::SharedPtr _setpoint_update_timer;</div>
+<div class="line"><a id="l00274" name="l00274"></a><span class="lineno">  274</span>  rclcpp::Time _last_setpoint_update{};</div>
+<div class="line"><a id="l00275" name="l00275"></a><span class="lineno">  275</span> </div>
+<div class="line"><a id="l00276" name="l00276"></a><span class="lineno">  276</span>  ConfigOverrides _config_overrides;</div>
+<div class="line"><a id="l00277" name="l00277"></a><span class="lineno">  277</span>  uint8_t _prev_failsafe_defer_state{px4_msgs::msg::VehicleStatus::FAILSAFE_DEFER_STATE_DISABLED};</div>
 <div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span> </div>
-<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>}  <span class="comment">// namespace px4_ros2</span></div>
+<div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>  std::vector&lt;std::shared_ptr&lt;SetpointBase&gt;&gt; _setpoint_types;</div>
+<div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>  std::vector&lt;SetpointBase*&gt;</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>      _new_setpoint_types;  </div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>  std::shared_ptr&lt;SetpointBase&gt; _current_activating_setpoint;  </div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>  <span class="keywordtype">bool</span> _setpoint_config_sent{<span class="keyword">false</span>};     </div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>  <span class="keywordtype">bool</span> _setpoint_timeout_warned{<span class="keyword">false</span>};  </div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>};</div>
+</div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span> </div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>}  <span class="comment">// namespace px4_ros2</span></div>
 <div class="ttc" id="aclasspx4__ros2_1_1Context_html"><div class="ttname"><a href="classpx4__ros2_1_1Context.html">px4_ros2::Context</a></div><div class="ttdef"><b>Definition</b> context.hpp:18</div></div>
 <div class="ttc" id="aclasspx4__ros2_1_1HealthAndArmingCheckReporter_html"><div class="ttname"><a href="classpx4__ros2_1_1HealthAndArmingCheckReporter.html">px4_ros2::HealthAndArmingCheckReporter</a></div><div class="ttdef"><b>Definition</b> health_and_arming_checks.hpp:21</div></div>
 <div class="ttc" id="aclasspx4__ros2_1_1HealthAndArmingChecks_html_a1b546f860a4df0d85d4a32ccbbd3baa7"><div class="ttname"><a href="classpx4__ros2_1_1HealthAndArmingChecks.html#a1b546f860a4df0d85d4a32ccbbd3baa7">px4_ros2::HealthAndArmingChecks::setWatchdogTimeoutCallback</a></div><div class="ttdeci">void setWatchdogTimeoutCallback(WatchdogTimeoutCallback callback)</div></div>
 <div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html">px4_ros2::ModeBase</a></div><div class="ttdoc">Base class for a mode.</div><div class="ttdef"><b>Definition</b> mode.hpp:74</div></div>
-<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a0ade69096e84ecd7e805c0b2a5f3ef80"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a0ade69096e84ecd7e805c0b2a5f3ef80">px4_ros2::ModeBase::checkArmingAndRunConditions</a></div><div class="ttdeci">virtual void checkArmingAndRunConditions(HealthAndArmingCheckReporter &amp;reporter)</div><div class="ttdef"><b>Definition</b> mode.hpp:137</div></div>
-<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a0b58be1410b9d883675f44df7b9f7dbb"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a0b58be1410b9d883675f44df7b9f7dbb">px4_ros2::ModeBase::onDeactivate</a></div><div class="ttdeci">virtual void onDeactivate()</div><div class="ttdef"><b>Definition</b> mode.hpp:147</div></div>
-<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a17b113bb5b177240cb270d0d0c0b501f"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a17b113bb5b177240cb270d0d0c0b501f">px4_ros2::ModeBase::modeRequirements</a></div><div class="ttdeci">RequirementFlags &amp; modeRequirements()</div><div class="ttdef"><b>Definition</b> mode.hpp:207</div></div>
+<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a0ade69096e84ecd7e805c0b2a5f3ef80"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a0ade69096e84ecd7e805c0b2a5f3ef80">px4_ros2::ModeBase::checkArmingAndRunConditions</a></div><div class="ttdeci">virtual void checkArmingAndRunConditions(HealthAndArmingCheckReporter &amp;reporter)</div><div class="ttdef"><b>Definition</b> mode.hpp:143</div></div>
+<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a0b58be1410b9d883675f44df7b9f7dbb"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a0b58be1410b9d883675f44df7b9f7dbb">px4_ros2::ModeBase::onDeactivate</a></div><div class="ttdeci">virtual void onDeactivate()</div><div class="ttdef"><b>Definition</b> mode.hpp:153</div></div>
+<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a17b113bb5b177240cb270d0d0c0b501f"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a17b113bb5b177240cb270d0d0c0b501f">px4_ros2::ModeBase::modeRequirements</a></div><div class="ttdeci">RequirementFlags &amp; modeRequirements()</div><div class="ttdef"><b>Definition</b> mode.hpp:215</div></div>
 <div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a3d8ba94373de2a1c5bf0edaac7263ab1"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a3d8ba94373de2a1c5bf0edaac7263ab1">px4_ros2::ModeBase::setSetpointUpdateRate</a></div><div class="ttdeci">void setSetpointUpdateRate(float rate_hz)</div></div>
 <div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a49de7d1d3872f1c7531abfe870483fb2"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2">px4_ros2::ModeBase::ModeID</a></div><div class="ttdeci">uint8_t ModeID</div><div class="ttdoc">Mode ID, corresponds to nav_state.</div><div class="ttdef"><b>Definition</b> mode.hpp:76</div></div>
+<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a5d3f4c5ba245b14a979c2c75e5bf3b7b"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a5d3f4c5ba245b14a979c2c75e5bf3b7b">px4_ros2::ModeBase::completed</a></div><div class="ttdeci">void completed(Result result, ModeID handover_mode=kModeIDInvalid)</div></div>
 <div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_a80f5091b038153c411945a60d22e2e9e"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#a80f5091b038153c411945a60d22e2e9e">px4_ros2::ModeBase::doRegister</a></div><div class="ttdeci">bool doRegister()</div></div>
 <div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_ad5430cb2b6f451abdfb2ece2cd8a98a0"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#ad5430cb2b6f451abdfb2ece2cd8a98a0">px4_ros2::ModeBase::deferFailsafes</a></div><div class="ttdeci">void deferFailsafes(bool enabled, int timeout_s=0)</div></div>
-<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_ad57ddac27632b0d0a108b9e3c2c18e65"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#ad57ddac27632b0d0a108b9e3c2c18e65">px4_ros2::ModeBase::onFailsafeDeferred</a></div><div class="ttdeci">virtual void onFailsafeDeferred()</div><div class="ttdef"><b>Definition</b> mode.hpp:153</div></div>
-<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_ae6162686d64b89a1f3a1e7b8ec3d8e52"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#ae6162686d64b89a1f3a1e7b8ec3d8e52">px4_ros2::ModeBase::onActivate</a></div><div class="ttdeci">virtual void onActivate()</div><div class="ttdef"><b>Definition</b> mode.hpp:142</div></div>
-<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_aeaf45e63d78cdcf8d558152755c764c7"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#aeaf45e63d78cdcf8d558152755c764c7">px4_ros2::ModeBase::completed</a></div><div class="ttdeci">void completed(Result result)</div></div>
+<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_ad57ddac27632b0d0a108b9e3c2c18e65"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#ad57ddac27632b0d0a108b9e3c2c18e65">px4_ros2::ModeBase::onFailsafeDeferred</a></div><div class="ttdeci">virtual void onFailsafeDeferred()</div><div class="ttdef"><b>Definition</b> mode.hpp:159</div></div>
+<div class="ttc" id="aclasspx4__ros2_1_1ModeBase_html_ae6162686d64b89a1f3a1e7b8ec3d8e52"><div class="ttname"><a href="classpx4__ros2_1_1ModeBase.html#ae6162686d64b89a1f3a1e7b8ec3d8e52">px4_ros2::ModeBase::onActivate</a></div><div class="ttdeci">virtual void onActivate()</div><div class="ttdef"><b>Definition</b> mode.hpp:148</div></div>
 <div class="ttc" id="agroup__components_html_ga0d5805242f91956fd51e243091367f77"><div class="ttname"><a href="group__components.html#ga0d5805242f91956fd51e243091367f77">px4_ros2::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> mode.hpp:30</div></div>
 <div class="ttc" id="agroup__components_html_gga0d5805242f91956fd51e243091367f77a12c37c4278b8c0db6c2f65052569cd80"><div class="ttname"><a href="group__components.html#gga0d5805242f91956fd51e243091367f77a12c37c4278b8c0db6c2f65052569cd80">px4_ros2::Result::Interrupted</a></div><div class="ttdeci">@ Interrupted</div><div class="ttdoc">Ctrl-C or another error (from ROS)</div></div>
 <div class="ttc" id="agroup__components_html_gga0d5805242f91956fd51e243091367f77a43c7582c40594c3fe32a6634ef9dcb07"><div class="ttname"><a href="group__components.html#gga0d5805242f91956fd51e243091367f77a43c7582c40594c3fe32a6634ef9dcb07">px4_ros2::Result::Deactivated</a></div><div class="ttdeci">@ Deactivated</div><div class="ttdoc">Mode or executor got deactivated.</div></div>
@@ -347,6 +353,7 @@ $(document).ready(function(){initNavTree('mode_8hpp_source.html',''); initResiza
 <div class="ttc" id="astructpx4__ros2_1_1ModeBase_1_1Settings_html"><div class="ttname"><a href="structpx4__ros2_1_1ModeBase_1_1Settings.html">px4_ros2::ModeBase::Settings</a></div><div class="ttdef"><b>Definition</b> mode.hpp:90</div></div>
 <div class="ttc" id="astructpx4__ros2_1_1ModeBase_1_1Settings_html_a60cf6c9cfa550c8bb8129857ff86d3e7"><div class="ttname"><a href="structpx4__ros2_1_1ModeBase_1_1Settings.html#a60cf6c9cfa550c8bb8129857ff86d3e7">px4_ros2::ModeBase::Settings::user_selectable</a></div><div class="ttdeci">bool user_selectable</div><div class="ttdoc">If true, the mode is selectable by the user.</div><div class="ttdef"><b>Definition</b> mode.hpp:99</div></div>
 <div class="ttc" id="astructpx4__ros2_1_1ModeBase_1_1Settings_html_ab9b70687e48871121d6e239e6c52c8f0"><div class="ttname"><a href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ab9b70687e48871121d6e239e6c52c8f0">px4_ros2::ModeBase::Settings::activate_even_while_disarmed</a></div><div class="ttdeci">bool activate_even_while_disarmed</div><div class="ttdoc">If true, the mode is also activated while disarmed if selected.</div><div class="ttdef"><b>Definition</b> mode.hpp:95</div></div>
+<div class="ttc" id="astructpx4__ros2_1_1ModeBase_1_1Settings_html_ac86d7071b76ece91840d3fe55f11aba3"><div class="ttname"><a href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ac86d7071b76ece91840d3fe55f11aba3">px4_ros2::ModeBase::Settings::fallback_mode</a></div><div class="ttdeci">ModeID fallback_mode</div><div class="ttdoc">Mode to switch to if this one becomes unresponsive.</div><div class="ttdef"><b>Definition</b> mode.hpp:100</div></div>
 <div class="ttc" id="astructpx4__ros2_1_1ModeBase_1_1Settings_html_ae27bdeb9ad5e831daa0cbc9fb0df1af2"><div class="ttname"><a href="structpx4__ros2_1_1ModeBase_1_1Settings.html#ae27bdeb9ad5e831daa0cbc9fb0df1af2">px4_ros2::ModeBase::Settings::name</a></div><div class="ttdeci">const std::string name</div><div class="ttdoc">Name of the mode with length &lt; 25 characters.</div><div class="ttdef"><b>Definition</b> mode.hpp:94</div></div>
 <div class="ttc" id="astructpx4__ros2_1_1ModeBase_1_1Settings_html_af0c8bbc8a1efa05df29166c0dfd21412"><div class="ttname"><a href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af0c8bbc8a1efa05df29166c0dfd21412">px4_ros2::ModeBase::Settings::prevent_arming</a></div><div class="ttdeci">bool prevent_arming</div><div class="ttdoc">Prevent arming while in this mode.</div><div class="ttdef"><b>Definition</b> mode.hpp:98</div></div>
 <div class="ttc" id="astructpx4__ros2_1_1ModeBase_1_1Settings_html_af61499f0183e347cb580407d64b4c3cd"><div class="ttname"><a href="structpx4__ros2_1_1ModeBase_1_1Settings.html#af61499f0183e347cb580407d64b4c3cd">px4_ros2::ModeBase::Settings::replace_internal_mode</a></div><div class="ttdeci">ModeID replace_internal_mode</div><div class="ttdoc">Can be used to replace an fmu-internal mode.</div><div class="ttdef"><b>Definition</b> mode.hpp:97</div></div>

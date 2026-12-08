@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['max_5fheading_5frate_0',['max_heading_rate',['../structpx4__ros2_1_1TrajectoryOptions.html#a3db65a135ecfd0f391b26f9e15bbd46e',1,'px4_ros2::TrajectoryOptions']]]
+  ['lat_5flon_0',['lat_lon',['../structpx4__ros2_1_1GlobalPositionMeasurement.html#a80443dcfe97abdb96f6ea7fb21b60eb1',1,'px4_ros2::GlobalPositionMeasurement']]]
 ];

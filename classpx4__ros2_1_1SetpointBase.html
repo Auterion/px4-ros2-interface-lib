@@ -255,7 +255,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>onUpdate</b> ()</td><
 </table>
 </div><div class="memdoc">
 <p>Setpoint timeout. If the mode is active with this setpoint type, the vehicle is armed and not landed, and the FMU receives no setpoint for longer than this, the FMU handles the mode like an unresponsive one (a failsafe, or the internal mode for a replacement). Use several update periods of the setpoint (a timeout shorter than the update interval of the mode logs a warning). 0 or a negative value disables it (default), values above 65535 ms are limited to that. FMU versions without support ignore it.</p>
-<p>A change while the setpoint type is in use is sent right away. <a class="el" href="classpx4__ros2_1_1ModeBase.html#aeaf45e63d78cdcf8d558152755c764c7">ModeBase::completed()</a> sets the timeout back to 0 until the mode gets activated again, so the mode can stop sending setpoints once it completed. </p>
+<p>A change while the setpoint type is in use is sent right away. <a class="el" href="classpx4__ros2_1_1ModeBase.html#a5d3f4c5ba245b14a979c2c75e5bf3b7b">ModeBase::completed()</a> sets the timeout back to 0 until the mode gets activated again, so the mode can stop sending setpoints once it completed. </p>
 
 </div>
 </div>

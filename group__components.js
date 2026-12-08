@@ -13,6 +13,7 @@ var group__components =
     [ "px4_ros2::ModeBase", "classpx4__ros2_1_1ModeBase.html", [
       [ "Settings", "structpx4__ros2_1_1ModeBase_1_1Settings.html", [
         [ "activate_even_while_disarmed", "structpx4__ros2_1_1ModeBase_1_1Settings.html#ab9b70687e48871121d6e239e6c52c8f0", null ],
+        [ "fallback_mode", "structpx4__ros2_1_1ModeBase_1_1Settings.html#ac86d7071b76ece91840d3fe55f11aba3", null ],
         [ "name", "structpx4__ros2_1_1ModeBase_1_1Settings.html#ae27bdeb9ad5e831daa0cbc9fb0df1af2", null ],
         [ "prevent_arming", "structpx4__ros2_1_1ModeBase_1_1Settings.html#af0c8bbc8a1efa05df29166c0dfd21412", null ],
         [ "replace_internal_mode", "structpx4__ros2_1_1ModeBase_1_1Settings.html#af61499f0183e347cb580407d64b4c3cd", null ],
@@ -20,7 +21,7 @@ var group__components =
       ] ],
       [ "ModeID", "classpx4__ros2_1_1ModeBase.html#a49de7d1d3872f1c7531abfe870483fb2", null ],
       [ "checkArmingAndRunConditions", "classpx4__ros2_1_1ModeBase.html#a0ade69096e84ecd7e805c0b2a5f3ef80", null ],
-      [ "completed", "classpx4__ros2_1_1ModeBase.html#aeaf45e63d78cdcf8d558152755c764c7", null ],
+      [ "completed", "classpx4__ros2_1_1ModeBase.html#a5d3f4c5ba245b14a979c2c75e5bf3b7b", null ],
       [ "deferFailsafes", "classpx4__ros2_1_1ModeBase.html#ad5430cb2b6f451abdfb2ece2cd8a98a0", null ],
       [ "doRegister", "classpx4__ros2_1_1ModeBase.html#a80f5091b038153c411945a60d22e2e9e", null ],
       [ "modeRequirements", "classpx4__ros2_1_1ModeBase.html#a17b113bb5b177240cb270d0d0c0b501f", null ],

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['lat_5flon_0',['lat_lon',['../structpx4__ros2_1_1GlobalPositionMeasurement.html#a80443dcfe97abdb96f6ea7fb21b60eb1',1,'px4_ros2::GlobalPositionMeasurement']]]
+  ['horizontal_5fvariance_0',['horizontal_variance',['../structpx4__ros2_1_1GlobalPositionMeasurement.html#a098e08a4664b7708bb1a234ea0c96e4c',1,'px4_ros2::GlobalPositionMeasurement']]],
+  ['horizontal_5fvelocity_1',['horizontal_velocity',['../structpx4__ros2_1_1TrajectoryOptions.html#af8594333176bef1afe9f3066823f54ba',1,'px4_ros2::TrajectoryOptions']]]
 ];
