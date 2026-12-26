@@ -25,6 +25,7 @@
 #pragma once
 
 #include <Eigen/Eigen>
+#include <cmath>
 
 namespace px4_ros2 {
 /** \ingroup geometry
@@ -64,18 +65,21 @@ static inline constexpr float operator""_rad(long double radians)
  * @brief Wraps an angle to the range [-pi, pi).
  *
  * @param angle The input angle [rad].
- * @return The wrapped angle in the range [-pi, pi).
+ * @return The wrapped angle in the range [-pi, pi), or NaN if the input is not finite.
  */
 template <typename Type>
 Type wrapPi(Type angle)
 {
-  while (angle >= M_PI) {
-    angle -= 2.0 * M_PI;
+  // Same implementation as matrix::wrap_pi() in PX4
+  const auto low = static_cast<Type>(-M_PI);
+  const auto high = static_cast<Type>(M_PI);
+  if (low <= angle && angle < high) {
+    return angle;
   }
-  while (angle < -M_PI) {
-    angle += 2.0 * M_PI;
-  }
-  return angle;
+  const auto range = high - low;
+  const auto inv_range = Type(1) / range;
+  const auto num_wraps = std::floor((angle - low) * inv_range);
+  return angle - range * num_wraps;
 }
 
 /**
