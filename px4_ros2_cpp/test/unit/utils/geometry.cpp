@@ -39,6 +39,13 @@ TEST(Geometry, wrapPi)
 
   // Absolute value due to floating point precision, 2*k*pi can map to -pi and pi
   EXPECT_NEAR(M_PI, std::fabs(px4_ros2::wrapPi(-11.0 * M_PI)), 1e-3);
+
+  // Large and non-finite angles
+  EXPECT_NEAR(std::remainder(1e5, 2.0 * M_PI), px4_ros2::wrapPi(1e5f), 2e-2);
+  EXPECT_NEAR(std::remainder(-1e5, 2.0 * M_PI), px4_ros2::wrapPi(-1e5f), 2e-2);
+  EXPECT_TRUE(std::isfinite(px4_ros2::wrapPi(1e9f)));
+  EXPECT_TRUE(std::isnan(px4_ros2::wrapPi(INFINITY)));
+  EXPECT_TRUE(std::isnan(px4_ros2::wrapPi(-INFINITY)));
 }
 
 TEST(Geometry, quaternionToEulerRpy)
