@@ -1,0 +1,155 @@
+name: Release
+
+on:
+  # A new PX4 release is picked up within a day
+  schedule:
+    - cron: '47 6 * * *'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Release branch for the next patch release or the very first release (e.g. release/1.18). Leave empty to check for a new PX4 release'
+        required: false
+        type: string
+  # Only checks that the packages build, with nothing but the dependencies that package.xml names
+  pull_request:
+    branches:
+      - '**'
+    paths:
+      - '.github/workflows/release.yml'
+      - 'scripts/build-debian-packages.sh'
+      - 'px4_ros2_*/package.xml'
+      - 'px4_ros2_*/CMakeLists.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    # the daily check only runs in this repository, a manual run also works in a fork
+    if: github.event_name != 'schedule' || github.repository == 'Auterion/px4-ros2-interface-lib'
+    runs-on: ubuntu-latest
+    outputs:
+      branch: ${{ steps.find.outputs.branch }}
+      commit: ${{ steps.find.outputs.commit }}
+      version: ${{ steps.find.outputs.version }}
+      px4_msgs: ${{ steps.find.outputs.px4_msgs }}
+      px4_msgs_commit: ${{ steps.find.outputs.px4_msgs_commit }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Find the next release
+        id: find
+        if: github.event_name != 'pull_request'
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: scripts/find-release.sh "$BRANCH"
+
+  test:
+    needs: find
+    if: needs.find.outputs.version != ''
+    uses: ./.github/workflows/build_distros.yml
+    with:
+      ref: ${{ needs.find.outputs.commit }}
+      px4_msgs_commit: ${{ needs.find.outputs.px4_msgs_commit }}
+
+  package:
+    name: Package (${{ matrix.distro }}, ${{ matrix.arch }})
+    needs: find
+    if: github.event_name == 'pull_request' || needs.find.outputs.version != ''
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    container: ros:${{ matrix.distro }}-ros-base
+    # If Rolling does not build, the release has no packages for it
+    continue-on-error: ${{ needs.find.outputs.version != '' && matrix.distro == 'rolling' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical, rolling]
+        arch: [amd64, arm64]
+    steps:
+      # The script comes from main, the release branch may not have it
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.find.outputs.commit }}
+          path: release
+      - name: Build the packages
+        working-directory: release
+        env:
+          VERSION: ${{ needs.find.outputs.version }}
+          PX4_MSGS: ${{ needs.find.outputs.px4_msgs }}
+          PX4_MSGS_COMMIT: ${{ needs.find.outputs.px4_msgs_commit }}
+        run: ../scripts/build-debian-packages.sh ${{ github.event_name == 'pull_request' && '--check-dependencies' || '' }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.distro }}-${{ matrix.arch }}
+          path: release/packages/*.deb
+          if-no-files-found: error
+
+  # After all builds, so that a branch that does not build never gets a tag
+  tag:
+    needs: [find, test, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      BRANCH: ${{ needs.find.outputs.branch }}
+      VERSION: ${{ needs.find.outputs.version }}
+    outputs:
+      previous: ${{ steps.changelog.outputs.previous }}
+    steps:
+      # The commit that was built and tested. If the branch has moved on since, the push below fails
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.find.outputs.commit }}
+          fetch-depth: 0
+      - name: Set the version and write the changelogs
+        id: changelog
+        run: |
+          # The newest release that is older than this one. The first release has none, it starts at the last tag
+          previous="$({ git tag -l 'v*'; echo "v$VERSION"; } | sort -V | sed "/^v$VERSION\$/,\$d" | tail -n 1)"
+          previous="${previous:-$(git describe --tags --abbrev=0)}"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+
+          for package in px4_ros2_cpp px4_ros2_py; do
+            sed -i "s|<version>.*</version>|<version>$VERSION</version>|" $package/package.xml
+            {
+              echo "Changelog for package $package"
+              echo "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+              echo
+              echo "$VERSION ($(date -u +%F))"
+              echo "--------------------"
+              git log --no-merges --format='* %s' "$previous.." -- $package
+              tail -n +3 $package/CHANGELOG.rst 2> /dev/null || true
+            } > changelog.txt
+            mv changelog.txt $package/CHANGELOG.rst
+          done
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add px4_ros2_cpp px4_ros2_py
+          git commit -m "chore(release): $VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin "HEAD:refs/heads/$BRANCH" "v$VERSION"
+
+  # A job of its own, so that it can be started again if an upload fails
+  publish:
+    needs: [find, tag]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ needs.tag.outputs.previous }}
+          VERSION: ${{ needs.find.outputs.version }}
+        # Never marked as latest, because it can also be a fix for an older PX4 version
+        run: |
+          # Rolling may be missing
+          distros="$(printf '%s\n' ros-*-px4-ros2-cpp_*.deb | cut -d - -f 2 | sort -u | paste -s -d , | sed 's/,/, /g')"
+          gh release create "v$VERSION" ./*.deb --repo "$GITHUB_REPOSITORY" --title "v$VERSION" --latest=false \
+            --generate-notes --notes-start-tag "$PREVIOUS" \
+            --notes "For PX4 v${VERSION%.*}, with packages for $distros. Download the ones for your ROS distribution and processor (amd64 or arm64), and install them with \`sudo apt install ./ros-*.deb\`. The packages for Rolling fit the ROS image from the day of this release (\`ros:rolling-ros-base\`). If they are missing or do not work with your Rolling, build from source."

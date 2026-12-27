@@ -6,6 +6,14 @@ on:
   pull_request:
     branches:
       - '**'
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      px4_msgs_commit:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -15,6 +23,8 @@ jobs:
     name: Build and test (${{ matrix.distro }})
     runs-on: ubuntu-latest
     container: ros:${{ matrix.distro }}-ros-base
+    # Rolling changes all the time, it must not hold up a release
+    continue-on-error: ${{ inputs.ref != '' && matrix.distro == 'rolling' }}
     strategy:
       fail-fast: false
       matrix:
@@ -22,12 +32,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           path: src/px4-ros2-interface-lib
 
       - name: Build
         shell: bash
+        env:
+          PX4_MSGS_COMMIT: ${{ inputs.px4_msgs_commit }}
         run: |
           vcs import src < src/px4-ros2-interface-lib/dependencies.repos
+          if [ -n "$PX4_MSGS_COMMIT" ]; then
+            git -C src/px4_msgs checkout --detach "$PX4_MSGS_COMMIT"
+          fi
           apt-get update
           # The download of the rosdep lists fails now and then
           rosdep update || (sleep 30; rosdep update) || (sleep 60; rosdep update)
