@@ -12,6 +12,20 @@ Documentation:
   - C++: https://auterion.github.io/px4-ros2-interface-lib/topics.html
   - Python: https://auterion.github.io/px4-ros2-interface-lib/python/px4_ros2_py.html
 
+## Installation
+
+Releases that start with a `v` belong to a PX4 version: `v1.18.x` is for PX4 v1.18.
+The releases without a `v` are Auterion's own and have their own numbers.
+Download the packages for your ROS distribution and processor (amd64 or arm64) from the [release page](https://github.com/Auterion/px4-ros2-interface-lib/releases) and install them:
+
+```shell
+sudo apt install ./ros-jazzy-*.deb
+```
+
+The API can change from one PX4 version to the next.
+Rolling keeps changing after a release. If its package does not work anymore, build from source.
+To build the library from source, see the [PX4 docs](https://docs.px4.io/main/en/ros2/px4_ros2_interface_lib.html#installation-in-a-ros-2-workspace).
+
 ## Compatibility with PX4
 The library interacts with PX4 by using its uORB messages, and thus requires a matching set of message definitions on the ROS 2 side.
 To ensure compatibility, you must either:
@@ -59,34 +73,4 @@ public:
 ## Examples
 There are code examples under [examples/cpp](examples/cpp) for C++ and [examples/python](examples/python) for Python.
 
-## Development
-For development, install the pre-commit scripts:
-```shell
-pre-commit install
-```
-
-### CI
-CI runs a number of checks which can be executed locally with the following commands.
-Make sure you have the ROS workspace sourced.
-
-#### clang-tidy
-```shell
-./scripts/run-clang-tidy-on-project.sh
-```
-
-#### Unit tests
-You can either run the unit tests through colcon:
-```shell
-colcon test --packages-select px4_ros2_cpp --ctest-args -R unit_tests
-colcon test-result --verbose
-```
-Or directly from the build directory, which allows to filter by individual tests:
-```shell
-./build/px4_ros2_cpp/px4_ros2_cpp_unit_tests --gtest_filter='xy*'
-```
-
-#### Linters (code formatting etc)
-These run automatically when committing code. To manually run them, use:
-```shell
-pre-commit run -a
-```
+If you want to change something, see [CONTRIBUTING.md](https://github.com/Auterion/px4-ros2-interface-lib/blob/main/CONTRIBUTING.md).
