@@ -4,7 +4,7 @@
 # With a branch name, check that it has the release/X.Y form and use it.
 #
 # Without one, compare the release/X.Y branches of PX4-Autopilot with the ones
-# here and pick the oldest PX4 branch that is newer than every release branch
+# here and pick the oldest PX4 branch that is newer than every PX4 release branch
 # this repository already has. Older PX4 branches that never existed here are
 # left alone, and so is anything that is not exactly release/X.Y.
 #
@@ -53,7 +53,8 @@ fi
 ours="$(release_branches "$LIB_REMOTE")"
 theirs="$(release_branches "$PX4_URL")"
 
-newest="$(tail -n 1 <<< "$ours")"
+# Skip the branches that PX4 does not have, like release/3.5
+newest="$(grep -Fx "$theirs" <<< "$ours" | tail -n 1 || true)"
 if [ -z "$newest" ]; then
   report "" "No release/X.Y branch here to compare against, nothing to do"
   exit 0
