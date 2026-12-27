@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <cmath>
 #include <functional>
 #include <px4_msgs/msg/mode_completed.hpp>
 #include <px4_msgs/msg/vehicle_command.hpp>
