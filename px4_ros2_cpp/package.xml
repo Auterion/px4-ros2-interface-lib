@@ -13,9 +13,11 @@
 
   <depend>ament_index_cpp</depend>
   <depend>px4_msgs</depend>
+  <depend>rclcpp</depend>
 
   <build_depend>eigen</build_depend>
-  <build_depend>rclcpp</build_depend>
+  <build_depend>python3-empy</build_depend>
+  <build_depend>ros_environment</build_depend>
   <build_export_depend>eigen</build_export_depend>
 
   <test_depend>ament_lint_auto</test_depend>
