@@ -164,6 +164,8 @@ void ModeExecutorBase::scheduleMode(ModeBase::ModeID mode_id,
   // - The mode finishes and publishes the completion result.
   // - Failsafe is entered or the user switches out. In that case the executor gets deactivated.
   // - The user switches into the owned mode. In that case the fmu does not deactivate the executor.
+  // - The vehicle disarms. In that case the fmu switches to the owned mode, and the executor might
+  //   stay in charge.
   _current_scheduled_mode.activate(mode_id, on_completed);
 }
 
@@ -275,6 +277,7 @@ void ModeExecutorBase::vehicleStatusUpdated(const px4_msgs::msg::VehicleStatus::
                             (_is_armed || wants_to_activate_immediately ||
                              _settings.activation == Settings::Activation::ActivateAlways);
   const bool changed_to_armed = !was_armed && _is_armed;
+  const bool changed_to_disarmed = was_armed && !_is_armed;
 
   bool got_activated = false;
   if (_is_in_charge != is_in_charge) {
@@ -296,6 +299,12 @@ void ModeExecutorBase::vehicleStatusUpdated(const px4_msgs::msg::VehicleStatus::
     // also cancels the scheduled mode)
     callOnDeactivate(DeactivateReason::Other);
     callOnActivate();
+  }
+
+  // On a disarm the fmu leaves the scheduled mode without reporting it as completed
+  if (!got_activated && changed_to_disarmed &&
+      _current_scheduled_mode.modeId() != _owned_mode.id()) {
+    _current_scheduled_mode.cancel();
   }
 
   if (_is_in_charge && _prev_failsafe_defer_state != msg->failsafe_defer_state &&
