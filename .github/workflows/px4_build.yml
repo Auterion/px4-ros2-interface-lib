@@ -61,7 +61,7 @@ jobs:
           # Ignore python packages due to compilation issue (can be enabled when updating ROS)
           touch px4-ros2-interface-lib/px4_ros2_py/COLCON_IGNORE
           touch px4-ros2-interface-lib/examples/python/COLCON_IGNORE
-          git clone --recursive https://github.com/PX4/px4_msgs.git
+          vcs import < px4-ros2-interface-lib/dependencies.repos
           cd ..
           colcon build --symlink-install
       - name: ccache post-run ros workspace
