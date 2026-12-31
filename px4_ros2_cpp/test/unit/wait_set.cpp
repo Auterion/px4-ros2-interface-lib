@@ -147,6 +147,33 @@ TEST_P(WaitSetTest, WaitForFMUWhileExecutorSpins)
   }
 }
 
+
+TEST_P(WaitSetTest, WaitForFMURecoversFromStaleSilentPublisher)
+{
+  // Simulate a stale writer retained by a persistent MicroXRCEAgent across PX4 reboots:
+  // a silent publisher exists immediately, while the fresh FMU publisher starts emitting
+  // heartbeats after heartbeat_timeout (300ms) but well within discovery_timeout (3s).
+  auto stale_pub = _responder->create_publisher<px4_msgs::msg::VehicleStatus>(
+      topic<px4_msgs::msg::VehicleStatus>("fmu/out/vehicle_status"), rclcpp::QoS(1).best_effort());
+  auto fresh_pub = _responder->create_publisher<px4_msgs::msg::VehicleStatus>(
+      topic<px4_msgs::msg::VehicleStatus>("fmu/out/vehicle_status"), rclcpp::QoS(1).best_effort());
+  const auto start = std::chrono::steady_clock::now();
+  auto delayed_heartbeat = _responder->create_wall_timer(20ms, [fresh_pub, start]() {
+    if (std::chrono::steady_clock::now() - start >= 600ms) {
+      fresh_pub->publish(px4_msgs::msg::VehicleStatus{});
+    }
+  });
+  SpinningExecutor responder_executor(_responder, false);
+  SpinningExecutor executor(_node, GetParam());
+  ASSERT_TRUE(responder_executor.ready());
+  ASSERT_TRUE(executor.ready());
+
+  bool received = false;
+  ASSERT_NO_THROW(received = px4_ros2::waitForFMU(*_node, 3s, 300ms, _prefix));
+  EXPECT_TRUE(received);
+  (void)stale_pub;
+}
+
 TEST_P(WaitSetTest, CommandWhileExecutorSpins)
 {
   auto ack_pub = _responder->create_publisher<px4_msgs::msg::VehicleCommandAck>(
