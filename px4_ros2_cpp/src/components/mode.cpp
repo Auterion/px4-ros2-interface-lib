@@ -15,6 +15,7 @@
 
 #include "px4_ros2/components/message_compatibility_check.hpp"
 #include "px4_ros2/components/wait_for_fmu.hpp"
+#include "px4_ros2/utils/clock.hpp"
 #include "px4_ros2/utils/message_version.hpp"
 #include "registration.hpp"
 
@@ -150,7 +151,6 @@ void ModeBase::callOnActivate()
   _is_active = true;
   _completed = false;
   _setpoint_timeout_warned = false;
-  _last_setpoint_update = node().get_clock()->now();
   onActivate();
 
   if (_setpoint_update_rate_hz > FLT_EPSILON) {
@@ -177,12 +177,22 @@ void ModeBase::updateSetpointUpdateTimer()
 
   if (activate) {
     if (!_setpoint_update_timer) {
-      // Use node clock for sim time support
+      _last_setpoint_update = controlClock().sample();
       _setpoint_update_timer = rclcpp::create_timer(
-          &node(), node().get_clock(),
+          &node(), _last_setpoint_update.clock,
           rclcpp::Duration::from_seconds(1.0 / _setpoint_update_rate_hz), [this]() {
-            const auto now = node().get_clock()->now();
-            const float dt_s = (now - _last_setpoint_update).seconds();
+            const auto now = controlClock().sample();
+            if (now.clock != _last_setpoint_update.clock) {
+              // use_sim_time changed. A timer keeps the clock it was created with.
+              _setpoint_update_timer.reset();
+              updateSetpointUpdateTimer();
+              return;
+            }
+            // The first /clock sample and a simulator reset are not elapsed flight time.
+            const float dt_s =
+                _last_setpoint_update.time.nanoseconds() != 0 && now.follows(_last_setpoint_update)
+                    ? (now.time - _last_setpoint_update.time).seconds()
+                    : 1.f / _setpoint_update_rate_hz;
             _last_setpoint_update = now;
             _setpoint_config_sent = false;
             updateSetpoint(dt_s);

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <px4_ros2/utils/clock.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <string>
 #include <utility>
@@ -23,6 +24,7 @@ class Context {
   }
 
   rclcpp::Node& node() { return _node; }
+  const detail::ControlClock& controlClock() const { return _control_clock; }
   const std::string& topicNamespacePrefix() const { return _topic_namespace_prefix; }
 
   virtual void addSetpointType(SetpointBase* setpoint) {}
@@ -30,6 +32,7 @@ class Context {
 
  private:
   rclcpp::Node& _node;
+  detail::ControlClock _control_clock{_node};
   const std::string _topic_namespace_prefix;
 };
 

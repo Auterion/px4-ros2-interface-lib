@@ -4,6 +4,7 @@
  ****************************************************************************/
 
 #include <px4_ros2/control/vtol.hpp>
+#include <px4_ros2/utils/clock.hpp>
 #include <px4_ros2/utils/message_version.hpp>
 #include <rclcpp/rclcpp.hpp>
 
@@ -13,7 +14,8 @@ static constexpr float kConstantsOneG = 9.80665f;  // m/s^2
 
 namespace px4_ros2 {
 
-VTOL::VTOL(Context& context, const VTOLConfig& config) : _node(context.node()), _config(config)
+VTOL::VTOL(Context& context, const VTOLConfig& config)
+    : _node(context.node()), _clock(context.controlClock()), _config(config)
 {
   _vehicle_command_pub = _node.create_publisher<px4_msgs::msg::VehicleCommand>(
       context.topicNamespacePrefix() + "fmu/in/vehicle_command" +
@@ -24,7 +26,7 @@ VTOL::VTOL(Context& context, const VTOLConfig& config) : _node(context.node()), 
       context.topicNamespacePrefix() + "fmu/out/vtol_vehicle_status" +
           px4_ros2::getMessageNameVersion<px4_msgs::msg::VtolVehicleStatus>(),
       rclcpp::QoS(10).best_effort(), [this](px4_msgs::msg::VtolVehicleStatus::UniquePtr msg) {
-        _last_vtol_vehicle_status_received = _node.get_clock()->now();
+        _last_vtol_vehicle_status_received = _clock.sample();
 
         switch (msg->vehicle_vtol_state) {
           case px4_msgs::msg::VtolVehicleStatus::VEHICLE_VTOL_STATE_TRANSITION_TO_FW:
@@ -54,18 +56,18 @@ VTOL::VTOL(Context& context, const VTOLConfig& config) : _node(context.node()), 
         _vehicle_acceleration_xy = {msg->ax, msg->ay};
       });
 
-  _last_command_sent = _node.get_clock()->now();
+  _last_command_sent = _clock.sample();
 }
 
 bool VTOL::toMulticopter()
 {
-  const auto now = _node.get_clock()->now();
+  const auto sample = _clock.sample();
 
-  if (now - _last_vtol_vehicle_status_received < _config.status_timeout) {
+  if (sample.recent(_last_vtol_vehicle_status_received, _config.status_timeout)) {
     if ((_current_state == VTOL::State::FixedWing ||
          _current_state == VTOL::State::TransitionToFixedWing) &&
-        (now - _last_command_sent) > 150ms) {
-      _last_command_sent = now;
+        sample.intervalPassed(_last_command_sent, 150ms)) {
+      _last_command_sent = sample;
 
       px4_msgs::msg::VehicleCommand cmd;
 
@@ -88,13 +90,13 @@ bool VTOL::toMulticopter()
 
 bool VTOL::toFixedwing()
 {
-  const auto now = _node.get_clock()->now();
+  const auto sample = _clock.sample();
 
-  if (now - _last_vtol_vehicle_status_received < _config.status_timeout) {
+  if (sample.recent(_last_vtol_vehicle_status_received, _config.status_timeout)) {
     if ((_current_state == VTOL::State::Multicopter ||
          _current_state == VTOL::State::TransitionToMulticopter) &&
-        (now - _last_command_sent) > 150ms) {
-      _last_command_sent = now;
+        sample.intervalPassed(_last_command_sent, 150ms)) {
+      _last_command_sent = sample;
 
       px4_msgs::msg::VehicleCommand cmd;
 
@@ -147,15 +149,15 @@ float VTOL::computePitchSetpointDuringBacktransition(
   const float deceleration = -_vehicle_acceleration_xy.dot(velocity_xy_direction);
   const float deceleration_error = deceleration_setpoint - deceleration;
 
-  const auto now = _node.get_clock()->now();
-  float dt = (now - _last_pitch_integrator_update).seconds();
-  _last_pitch_integrator_update = now;
-
-  // Reset for new transition
-  if (dt > 2.f) {
-    dt = 0.f;
+  const auto sample = _clock.sample();
+  float dt = 0.f;
+  if (sample.recent(_last_pitch_integrator_update, 2s)) {
+    dt = (sample.time - _last_pitch_integrator_update.time).seconds();
+  } else {
+    // Start a new transition after a break or a simulator reset.
     _decel_error_bt_int = 0.f;
   }
+  _last_pitch_integrator_update = sample;
 
   if (std::isnan(deceleration)) {
     // If no local position samples were ever received by the

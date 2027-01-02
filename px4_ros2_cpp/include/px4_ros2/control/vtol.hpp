@@ -83,12 +83,13 @@ class VTOL {
 
  private:
   rclcpp::Node& _node;
+  detail::ControlClock _clock;
   rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr _vehicle_command_pub;
   rclcpp::Subscription<px4_msgs::msg::VtolVehicleStatus>::SharedPtr _vtol_vehicle_status_sub;
   SharedSubscriptionCallbackInstance _vehicle_local_position_cb;
-  rclcpp::Time _last_command_sent;
-  rclcpp::Time _last_vtol_vehicle_status_received{0, 0, _node.get_clock()->get_clock_type()};
-  rclcpp::Time _last_pitch_integrator_update{0, 0, _node.get_clock()->get_clock_type()};
+  detail::ClockSample _last_command_sent;
+  detail::ClockSample _last_vtol_vehicle_status_received;
+  detail::ClockSample _last_pitch_integrator_update;
 
   float _vehicle_heading{NAN};
   float _decel_error_bt_int{0.f};

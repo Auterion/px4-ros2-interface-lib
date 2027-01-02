@@ -8,6 +8,7 @@
 #include <px4_ros2/common/context.hpp>
 #include <px4_ros2/common/exception.hpp>
 #include <px4_ros2/components/shared_subscription.hpp>
+#include <px4_ros2/utils/clock.hpp>
 
 using namespace std::chrono_literals;  // NOLINT
 
@@ -28,13 +29,15 @@ class Subscription {
   using UpdateCallback = std::function<void(const RosMessageType&)>;
 
  public:
-  Subscription(Context& context, const std::string& topic) : _node(context.node())
+  Subscription(Context& context, const std::string& topic)
+      : _node(context.node()), _clock(context.controlClock())
   {
     const std::string namespaced_topic = context.topicNamespacePrefix() + topic;
     _callback_instance = SharedSubscription<RosMessageType>::create(
         _node, namespaced_topic, [this](const typename RosMessageType::UniquePtr& msg) {
           _last = *msg;
           _last_message_time = _node.get_clock()->now();
+          _last_reception = _clock.sample();
           for (const auto& callback : _callbacks) {
             callback(_last);
           }
@@ -79,7 +82,7 @@ class Subscription {
   template <typename DurationT = std::milli>
   bool lastValid(const std::chrono::duration<int64_t, DurationT> max_delay = 500ms) const
   {
-    return hasReceivedMessages() && _node.get_clock()->now() - _last_message_time < max_delay;
+    return hasReceivedMessages() && _clock.sample().recent(_last_reception, max_delay);
   }
 
  protected:
@@ -89,7 +92,9 @@ class Subscription {
   SharedSubscriptionCallbackInstance _callback_instance;
 
   RosMessageType _last;
-  rclcpp::Time _last_message_time;
+  rclcpp::Time _last_message_time;  ///< Public timestamp in the node clock
+  detail::ControlClock _clock;
+  detail::ClockSample _last_reception;
 
   std::vector<std::function<void(const RosMessageType&)>> _callbacks{};
 

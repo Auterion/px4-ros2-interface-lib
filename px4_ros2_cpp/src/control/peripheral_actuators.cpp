@@ -4,27 +4,29 @@
  ****************************************************************************/
 
 #include <px4_ros2/control/peripheral_actuators.hpp>
+#include <px4_ros2/utils/clock.hpp>
 #include <px4_ros2/utils/message_version.hpp>
 
 using namespace std::chrono_literals;
 
 namespace px4_ros2 {
 
-PeripheralActuatorControls::PeripheralActuatorControls(Context& context) : _node(context.node())
+PeripheralActuatorControls::PeripheralActuatorControls(Context& context)
+    : _clock(context.controlClock())
 {
-  _vehicle_command_pub = _node.create_publisher<px4_msgs::msg::VehicleCommand>(
+  _vehicle_command_pub = context.node().create_publisher<px4_msgs::msg::VehicleCommand>(
       context.topicNamespacePrefix() + "fmu/in/vehicle_command" +
           px4_ros2::getMessageNameVersion<px4_msgs::msg::VehicleCommand>(),
       1);
-  _last_update = _node.get_clock()->now();
+  _last_update = _clock.sample();
 }
 
 void PeripheralActuatorControls::set(const Eigen::Matrix<float, kNumActuators, 1>& values)
 {
   // Rate-limit to avoid spamming the FC with commands at high frequency
-  const auto now = _node.get_clock()->now();
-  if (now - _last_update > 100ms) {
-    _last_update = now;
+  const auto sample = _clock.sample();
+  if (sample.intervalPassed(_last_update, 100ms)) {
+    _last_update = sample;
 
     // Send command, don't wait for ack
     px4_msgs::msg::VehicleCommand cmd{};

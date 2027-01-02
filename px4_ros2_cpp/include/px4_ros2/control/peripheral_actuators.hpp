@@ -40,9 +40,9 @@ class PeripheralActuatorControls {
   void set(float value, unsigned index = 0);
 
  private:
-  rclcpp::Node& _node;
+  detail::ControlClock _clock;
   rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr _vehicle_command_pub;
-  rclcpp::Time _last_update{};
+  detail::ClockSample _last_update;
 };
 
 /** @}*/

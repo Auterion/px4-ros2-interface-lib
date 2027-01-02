@@ -5,9 +5,13 @@
 
 #include <gtest/gtest.h>
 
+#include <cmath>
 #include <px4_ros2/control/vtol.hpp>
+#include <px4_ros2/utils/message_version.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <thread>
+
+#include "utils/system_time.hpp"
 
 using namespace std::chrono_literals;
 
@@ -163,4 +167,32 @@ TEST_F(VTOLTest, CustomTimeoutIsUsed)
   // Wait for the short timeout to expire
   rclcpp::sleep_for(1100ms);
   EXPECT_FALSE(vtol.toMulticopter());
+}
+
+TEST_F(VTOLTest, BackTransitionAfterClockStep)
+{
+  // GIVEN: the vehicle decelerates more slowly than commanded
+  using Position = px4_msgs::msg::VehicleLocalPosition;
+  px4_ros2::Context context(*_node);
+  px4_ros2::VTOL vtol(context);
+  ASSERT_TRUE(publishVtolStatus(
+      vtol, px4_msgs::msg::VtolVehicleStatus::VEHICLE_VTOL_STATE_TRANSITION_TO_MC));
+  const auto pub = _node->create_publisher<Position>(
+      "fmu/out/vehicle_local_position" + px4_ros2::getMessageNameVersion<Position>(),
+      rclcpp::QoS(1).best_effort());
+  pub->publish(Position{}.set__heading(0.f).set__ax(-1.5f).set__ay(0.f));
+  const auto deadline = std::chrono::steady_clock::now() + 3s;
+  float before = 0.f;
+  while ((!std::isfinite(before) || before > -0.05f) &&
+         std::chrono::steady_clock::now() < deadline) {
+    _executor.spin_once(10ms);
+    before = vtol.computeAccelerationSetpointDuringTransition().x();
+  }
+  ASSERT_LE(before, -0.05f);
+
+  // WHEN: the system clock moves back during the transition
+  changeSystemTime<-3600>(*_node);
+
+  // THEN: the integrator still commands at least the same deceleration
+  EXPECT_LE(vtol.computeAccelerationSetpointDuringTransition().x(), before);
 }
