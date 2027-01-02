@@ -1,0 +1,6 @@
+# Land at the current position
+---
+uint8 reason  # See Reason.msg
+string message  # For people
+---
+float32 distance_remaining  # [m] To the height of home

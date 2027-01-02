@@ -1,0 +1,6 @@
+# Return and land, with the Return mode of PX4
+---
+uint8 reason  # See Reason.msg
+string message  # For people
+---
+float32 distance_remaining  # [m] To home
