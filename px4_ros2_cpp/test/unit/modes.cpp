@@ -7,12 +7,14 @@
 
 #include <functional>
 #include <optional>
+#include <px4_msgs/msg/config_overrides.hpp>
 #include <px4_msgs/msg/setpoint_config.hpp>
 #include <px4_ros2/components/mode.hpp>
 #include <px4_ros2/components/node_with_mode.hpp>
 #include <px4_ros2/control/setpoint_types/experimental/attitude.hpp>
 #include <px4_ros2/control/setpoint_types/experimental/rates.hpp>
 #include <px4_ros2/odometry/global_position.hpp>
+#include <px4_ros2/utils/clock.hpp>
 #include <px4_ros2/utils/message_version.hpp>
 #include <rcl_interfaces/msg/log.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -21,6 +23,7 @@
 
 #include "fake_autopilot.hpp"
 #include "fake_registration.hpp"
+#include "utils/system_time.hpp"
 #include "utils/wait_for.hpp"
 
 class TestMode : public px4_ros2::ModeBase {
@@ -94,6 +97,7 @@ class SetpointTestMode : public px4_ros2::ModeBase {
   void updateSetpoint(float dt_s) override
   {
     ++_num_updates;
+    _last_dt_s = dt_s;
     if (!_send_setpoints) {
       return;
     }
@@ -109,6 +113,7 @@ class SetpointTestMode : public px4_ros2::ModeBase {
   void setSendSetpoints(bool send_setpoints) { _send_setpoints = send_setpoints; }
   void useAttitude(bool use_attitude) { _use_attitude = use_attitude; }
   int numUpdates() const { return _num_updates; }
+  float lastDt() const { return _last_dt_s; }
 
  private:
   std::shared_ptr<px4_ros2::RatesSetpointType> _rates_setpoint;
@@ -116,6 +121,7 @@ class SetpointTestMode : public px4_ros2::ModeBase {
   bool _send_setpoints{true};
   bool _use_attitude{false};
   int _num_updates{0};
+  float _last_dt_s{0.f};
 };
 
 constexpr auto kTypeRates = px4_msgs::msg::SetpointConfig::TYPE_RATES;
@@ -572,6 +578,145 @@ TEST(modes, setpointTimeoutWarning)
   ASSERT_TRUE(waitFor(node, [&responder] { return responder.configs.size() >= 5; }));
   expectConfigs(responder, kTypeAttitude, 0);
   EXPECT_EQ(warnings.size(), 2U);
+}
+
+TEST(modes, setpointUpdateSystemTimeChange)
+{
+  // GIVEN: an active mode
+  auto node = std::make_shared<rclcpp::Node>("test_node");
+  FakeAutopilot fake_autopilot(node, "");
+  auto mode = std::make_shared<SetpointTestMode>(*node);
+  ASSERT_TRUE(mode->doRegister());
+  fake_autopilot.setModeAndArm(mode->id());
+  ASSERT_TRUE(waitForUpdates(node, *mode, 2));
+
+  EXPECT_EQ(px4_ros2::simOrSteadyClock(*node)->get_clock_type(), RCL_STEADY_TIME);
+
+  // WHEN: the system time is set ahead by an hour
+  changeSystemTime<3600>(*node);
+
+  // THEN: the hour is not in the time step
+  ASSERT_TRUE(waitForUpdates(node, *mode, 1));
+  EXPECT_LT(mode->lastDt(), 1800.f);
+
+  // WHEN: the system time is set back
+  changeSystemTime<-3600>(*node);
+
+  // THEN: the setpoint updates go on
+  ASSERT_TRUE(waitForUpdates(node, *mode, 1));
+  EXPECT_GE(mode->lastDt(), 0.f);
+}
+
+TEST(modes, setpointUpdateSimTime)
+{
+  // GIVEN: an active mode with use_sim_time, before the simulation starts
+  rclcpp::NodeOptions options;
+  options.append_parameter_override("use_sim_time", true);
+  auto node = std::make_shared<rclcpp::Node>("test_node", options);
+  FakeAutopilot fake_autopilot(node, "");
+  auto mode = std::make_shared<SetpointTestMode>(*node);
+  mode->setSetpointUpdateRate(50.f);
+  ASSERT_TRUE(mode->doRegister());
+  fake_autopilot.setModeAndArm(mode->id());
+  ASSERT_TRUE(waitFor(node, [&mode] { return mode->isActive(); }));
+  const auto activated = std::chrono::steady_clock::now();
+  waitFor(node, [activated] { return std::chrono::steady_clock::now() > activated + 100ms; });
+  EXPECT_EQ(mode->numUpdates(), 1);  // On activation
+
+  // WHEN: the simulation starts, and later starts again with an earlier time
+  for (const auto start : {100s, 50s}) {
+    setSimTime(*node, start);
+    for (int i = 1; i <= 5; ++i) {
+      const int num_updates = mode->numUpdates();
+      setSimTime(*node, start + i * 20ms);
+
+      // THEN: there is one setpoint update per 20 ms of sim time
+      ASSERT_TRUE(waitForUpdates(node, *mode, 1));
+      EXPECT_EQ(mode->numUpdates(), num_updates + 1);
+      EXPECT_FLOAT_EQ(mode->lastDt(), 0.02f);
+    }
+  }
+}
+
+TEST(modes, switchClockWhileActive)
+{
+  // GIVEN: setpoints at 50 Hz without simulated time
+  auto node = std::make_shared<rclcpp::Node>("test_node");
+  FakeAutopilot fake_autopilot(node, "");
+  auto mode = std::make_shared<SetpointTestMode>(*node);
+  mode->setSetpointUpdateRate(50.f);
+  ASSERT_TRUE(mode->doRegister());
+  fake_autopilot.setModeAndArm(mode->id());
+  ASSERT_TRUE(waitForUpdates(node, *mode, 2));
+
+  // WHEN: the simulator takes over the clock, but has not started yet
+  ASSERT_TRUE(node->set_parameter(rclcpp::Parameter("use_sim_time", true)).successful);
+  ASSERT_TRUE(waitFor(node, [&node] { return node->get_clock()->ros_time_is_active(); }));
+
+  // THEN: the timer follows the simulator, starting with a single time step
+  const int before = mode->numUpdates();
+  const auto end = std::chrono::steady_clock::now() + 100ms;
+  ASSERT_TRUE(waitFor(node, [end] { return std::chrono::steady_clock::now() >= end; }));
+  EXPECT_EQ(mode->numUpdates(), before);
+  setSimTime(*node, 100s);
+  ASSERT_TRUE(waitForUpdates(node, *mode, 1));
+  EXPECT_FLOAT_EQ(mode->lastDt(), 0.02f);
+
+  // WHEN: the simulation stops and the node goes back to system time
+  ASSERT_TRUE(node->set_parameter(rclcpp::Parameter("use_sim_time", false)).successful);
+
+  // THEN: setpoint updates resume without including the time between the two epochs
+  ASSERT_TRUE(waitForUpdates(node, *mode, 1));
+  EXPECT_GE(mode->lastDt(), 0.f);
+  EXPECT_LT(mode->lastDt(), 100.f);
+}
+
+TEST(modes, configOverridesSystemTimeChange)
+{
+  // GIVEN: a mode that waits for the FMU to confirm its config overrides
+  auto node = std::make_shared<rclcpp::Node>("test_node");
+  auto mode = std::make_shared<SetpointTestMode>(*node);
+  ASSERT_TRUE(mode->doRegister());
+  int num_requests = 0;
+  const auto request_sub = node->create_subscription<px4_msgs::msg::ConfigOverrides>(
+      "fmu/in/config_overrides_request" +
+          px4_ros2::getMessageNameVersion<px4_msgs::msg::ConfigOverrides>(),
+      1, [&num_requests](px4_msgs::msg::ConfigOverrides::UniquePtr) { ++num_requests; });
+  mode->configOverrides().controlAutoDisarm(false);
+  ASSERT_TRUE(waitFor(node, [&num_requests] { return num_requests >= 1; }));
+
+  // WHEN: the system time is set back
+  changeSystemTime<-3600>(*node);
+
+  // THEN: the request is still sent again
+  EXPECT_TRUE(waitFor(node, [&num_requests] { return num_requests >= 3; }));
+}
+
+TEST(modes, configOverridesSimTime)
+{
+  // GIVEN: one unconfirmed request while the simulator stands still
+  rclcpp::NodeOptions options;
+  options.append_parameter_override("use_sim_time", true);
+  auto node = std::make_shared<rclcpp::Node>("test_node", options);
+  setSimTime(*node, 10s);
+  auto mode = std::make_shared<SetpointTestMode>(*node);
+  ASSERT_TRUE(mode->doRegister());
+  int requests = 0;
+  const auto sub = node->create_subscription<px4_msgs::msg::ConfigOverrides>(
+      "fmu/in/config_overrides_request" +
+          px4_ros2::getMessageNameVersion<px4_msgs::msg::ConfigOverrides>(),
+      1, [&requests](px4_msgs::msg::ConfigOverrides::UniquePtr) { ++requests; });
+  mode->configOverrides().controlAutoDisarm(false);
+  ASSERT_TRUE(waitFor(node, [&requests] { return requests == 1; }));
+
+  // WHEN: 200 ms pass on the computer
+  const auto end = std::chrono::steady_clock::now() + 200ms;
+  ASSERT_TRUE(waitFor(node, [end] { return std::chrono::steady_clock::now() >= end; }));
+
+  // THEN: only a step of the simulation causes a retry
+  EXPECT_EQ(requests, 1);
+  setSimTime(*node, 10101ms);
+  EXPECT_TRUE(waitFor(node, [&requests] { return requests == 2; }));
 }
 
 TEST(modes, completedSendsHandoverMode)

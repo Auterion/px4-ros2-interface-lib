@@ -4,6 +4,7 @@
  ****************************************************************************/
 
 #include <px4_ros2/control/setpoint_types/fixedwing/lateral_longitudinal.hpp>
+#include <px4_ros2/utils/clock.hpp>
 #include <px4_ros2/utils/message_version.hpp>
 
 using namespace std::chrono_literals;  // NOLINT
@@ -13,7 +14,7 @@ namespace px4_ros2 {
 FwLateralLongitudinalSetpointType::FwLateralLongitudinalSetpointType(Context& context,
                                                                      bool is_position_optional)
     : SetpointBase(context),
-      _node(context.node()),
+      _clock(context.controlClock()),
       _local_position_is_optional(is_position_optional)
 {
   _fw_lateral_sp_pub = context.node().create_publisher<px4_msgs::msg::FixedWingLateralSetpoint>(
@@ -36,7 +37,7 @@ FwLateralLongitudinalSetpointType::FwLateralLongitudinalSetpointType(Context& co
           context.topicNamespacePrefix() + "fmu/in/longitudinal_control_configuration" +
               px4_ros2::getMessageNameVersion<px4_msgs::msg::LongitudinalControlConfiguration>(),
           1);
-  _last_config_published_time = _node.now();
+  _last_config_published_time = _clock.sample();
 }
 
 void FwLateralLongitudinalSetpointType::updateWithAltitude(
@@ -93,8 +94,8 @@ void FwLateralLongitudinalSetpointType::publishConfigurationIfNeeded()
 {
   // In case a configuration was sent once, we regularly send it again at a lower rate, in case of a
   // mode switch, or if a message got lost.
-  const auto now = _node.now();
-  if (now > _last_config_published_time + 100ms) {
+  const auto sample = _clock.sample();
+  if (sample.intervalPassed(_last_config_published_time, 100ms)) {
     if (_current_lateral_configuration) {
       _lateral_control_configuration_pub->publish(*_current_lateral_configuration);
     }
@@ -102,7 +103,7 @@ void FwLateralLongitudinalSetpointType::publishConfigurationIfNeeded()
       _longitudinal_control_configuration_pub->publish(*_current_longitudinal_configuration);
     }
 
-    _last_config_published_time = now;
+    _last_config_published_time = sample;
   }
 }
 
@@ -136,7 +137,7 @@ void FwLateralLongitudinalSetpointType::update(const FwLateralLongitudinalSetpoi
   _current_longitudinal_configuration = longitudinal_configuration;
 
   _longitudinal_control_configuration_pub->publish(longitudinal_configuration);
-  _last_config_published_time = _node.now();
+  _last_config_published_time = _clock.sample();
 
   update(setpoint);
 }

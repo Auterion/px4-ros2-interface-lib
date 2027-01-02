@@ -8,6 +8,7 @@
 #include <px4_ros2/components/mode.hpp>
 #include <px4_ros2/mission/actions/action.hpp>
 #include <px4_ros2/mission/mission_executor.hpp>
+#include <px4_ros2/utils/clock.hpp>
 #include <px4_ros2/vehicle_state/land_detected.hpp>
 #include <rclcpp/rclcpp.hpp>
 
@@ -90,8 +91,7 @@ class Hold : public ActionInterface {
       duration_s = arguments.at<float>("duration");
     }
     handler->runMode(ModeBase::kModeIDLoiter, [] {});
-    // Use node clock for sim time support
-    _timer = rclcpp::create_timer(&_node, _node.get_clock(),
+    _timer = rclcpp::create_timer(&_node, simOrSteadyClock(_node),
                                   rclcpp::Duration::from_seconds(duration_s), [this, on_completed] {
                                     _timer.reset();
                                     on_completed();

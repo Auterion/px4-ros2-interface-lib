@@ -7,6 +7,7 @@
 
 #include <cassert>
 
+#include "px4_ros2/utils/clock.hpp"
 #include "px4_ros2/utils/message_version.hpp"
 
 namespace px4_ros2 {
@@ -64,7 +65,7 @@ void ConfigOverrides::update()
     // Start/reset confirmation timer: in case we do not get a confirmation until the timeout, it
     // will resend the topic
     _confirm_timer = rclcpp::create_timer(
-        &_node, _node.get_clock(), rclcpp::Duration::from_seconds(0.1), [this]() {
+        &_node, simOrSteadyClock(_node), rclcpp::Duration::from_seconds(0.1), [this]() {
           RCLCPP_WARN_ONCE(
               _node.get_logger(),
               "Config overrides confirmation timed out. Resending request (only printed once)");

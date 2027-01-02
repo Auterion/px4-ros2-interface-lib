@@ -10,7 +10,8 @@
 
 namespace px4_ros2 {
 
-ManualControlInput::ManualControlInput(Context& context, bool is_optional) : _node(context.node())
+ManualControlInput::ManualControlInput(Context& context, bool is_optional)
+    : _clock(context.controlClock())
 {
   _manual_control_setpoint.set__valid(false);
 
@@ -21,7 +22,7 @@ ManualControlInput::ManualControlInput(Context& context, bool is_optional) : _no
           rclcpp::QoS(1).best_effort(),
           [this](px4_msgs::msg::ManualControlSetpoint::UniquePtr msg) {
             _manual_control_setpoint = *msg;
-            _last_manual_control_setpoint = _node.get_clock()->now();
+            _last_manual_control_setpoint = _clock.sample();
           });
 
   if (!is_optional) {

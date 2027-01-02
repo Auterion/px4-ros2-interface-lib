@@ -18,9 +18,9 @@ static inline bool waitFor(const std::shared_ptr<rclcpp::Node>& node,
 {
   rclcpp::executors::SingleThreadedExecutor executor;
   executor.add_node(node);
-  const auto start = node->get_clock()->now();
+  const auto start = std::chrono::steady_clock::now();
 
-  while (node->get_clock()->now() - start < 3s) {
+  while (std::chrono::steady_clock::now() - start < 3s) {
     if (predicate()) {
       return true;
     }

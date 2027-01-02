@@ -7,6 +7,7 @@
 
 #include <px4_msgs/msg/manual_control_setpoint.hpp>
 #include <px4_ros2/common/context.hpp>
+#include <px4_ros2/utils/clock.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 using namespace std::chrono_literals;  // NOLINT
@@ -51,15 +52,15 @@ class ManualControlInput {
   bool isValid() const
   {
     return _manual_control_setpoint.valid &&
-           _node.get_clock()->now() - _last_manual_control_setpoint < 500ms;
+           _clock.sample().recent(_last_manual_control_setpoint, 500ms);
   }
 
  private:
   rclcpp::Subscription<px4_msgs::msg::ManualControlSetpoint>::SharedPtr
       _manual_control_setpoint_sub;
   px4_msgs::msg::ManualControlSetpoint _manual_control_setpoint{};
-  rclcpp::Time _last_manual_control_setpoint{};
-  rclcpp::Node& _node;
+  detail::ClockSample _last_manual_control_setpoint;
+  detail::ControlClock _clock;
 };
 
 /** @}*/

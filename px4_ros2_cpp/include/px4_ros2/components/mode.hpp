@@ -271,7 +271,7 @@ class ModeBase : public Context {
 
   float _setpoint_update_rate_hz{0.f};
   rclcpp::TimerBase::SharedPtr _setpoint_update_timer;
-  rclcpp::Time _last_setpoint_update{};
+  detail::ClockSample _last_setpoint_update;
 
   ConfigOverrides _config_overrides;
   uint8_t _prev_failsafe_defer_state{px4_msgs::msg::VehicleStatus::FAILSAFE_DEFER_STATE_DISABLED};
