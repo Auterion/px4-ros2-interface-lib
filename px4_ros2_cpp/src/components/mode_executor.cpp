@@ -5,7 +5,9 @@
 
 #include "px4_ros2/components/mode_executor.hpp"
 
+#include <algorithm>
 #include <cassert>
+#include <chrono>
 
 #include "px4_ros2/components/message_compatibility_check.hpp"
 #include "px4_ros2/components/wait_for_fmu.hpp"
@@ -341,17 +343,15 @@ bool ModeExecutorBase::deferFailsafesSync(bool enabled, int timeout_s)
     wait_set.add_subscription(vehicle_status_sub);
 
     bool got_message = false;
-    auto start_time = _node.now();
-    const rclcpp::Duration timeout = 1s;
-
+    // This blocks the executor, so the deadline must also expire in a paused simulation.
+    const auto deadline = std::chrono::steady_clock::now() + 1s;
     while (!got_message) {
-      auto now = _node.now();
-
-      if (now >= start_time + timeout) {
+      const auto remaining = deadline - std::chrono::steady_clock::now();
+      if (remaining <= 0s) {
         break;
       }
 
-      const auto wait_ret = wait_set.wait(100ms);
+      const auto wait_ret = wait_set.wait(std::min<std::chrono::nanoseconds>(remaining, 100ms));
 
       if (wait_ret.kind() == rclcpp::WaitResultKind::Ready) {
         px4_msgs::msg::VehicleStatus msg;
