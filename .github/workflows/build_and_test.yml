@@ -39,7 +39,8 @@ jobs:
               },
               "test": {
                 "packages-select-regex": [
-                  "px4_ros2_cpp"
+                  "px4_ros2_cpp",
+                  "px4_ros2_sdk"
                 ],
                 "ctest-args": [
                   "-R", "unit_tests"

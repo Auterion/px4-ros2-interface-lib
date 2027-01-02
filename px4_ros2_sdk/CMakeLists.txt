@@ -22,12 +22,17 @@ target_link_libraries(server px4_ros2_cpp::px4_ros2_cpp rclcpp::rclcpp
         rclcpp_action::rclcpp_action ${px4_ros2_sdk_interfaces_TARGETS})
 install(TARGETS server DESTINATION lib/${PROJECT_NAME})
 
+ament_python_install_package(${PROJECT_NAME})
+
 if(BUILD_TESTING)
     find_package(ament_cmake_gtest REQUIRED)
+    find_package(ament_cmake_pytest REQUIRED)
 
     ament_add_gtest(integration_tests test/integration.cpp)
     target_link_libraries(integration_tests px4_ros2_cpp::px4_ros2_cpp rclcpp::rclcpp
             rclcpp_action::rclcpp_action ${px4_ros2_sdk_interfaces_TARGETS})
+
+    ament_add_pytest_test(${PROJECT_NAME}_py_unit_tests test/test_vehicle.py)
 endif()
 
 ament_package()

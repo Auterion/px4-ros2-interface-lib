@@ -1,6 +1,20 @@
 # PX4 ROS 2 SDK
 
-Lets a ROS 2 program fly a PX4 multicopter, without writing a flight mode.
+Lets a ROS 2 program fly a PX4 multicopter, without writing a flight mode:
+
+```python
+import rclpy
+from px4_ros2_sdk import Vehicle
+
+rclpy.init()
+vehicle = Vehicle(rclpy.create_node("my_app"))
+
+print(vehicle.takeoff(5).wait())  # Result(reason=1, message='Success')
+print(vehicle.go_to(north=10, east=0, up=5).wait())
+print(vehicle.go_to(north=0, east=0, up=5).wait())
+print(vehicle.land().wait())
+```
+
 A server on the onboard computer flies the vehicle, in a PX4 flight mode named `ROS 2 SDK`. It has only flown in simulation.
 
 It only acts while the pilot has this mode selected. Then any ROS 2 program on any computer in the network can start the motors, also right after a `land`, so [keep it local](https://docs.px4.io/main/en/middleware/uxrce_dds.html#architecture). After a landing or a disarm by the pilot or a failsafe, the server does not start them. The pilot then has to select another mode and this one again, or arm by hand.
@@ -21,7 +35,7 @@ ros2 run px4_ros2_sdk server
 If it ends with `Registration failed`, the vehicle is armed, PX4 or the agent is not running, or `px4_msgs` does not match the firmware.
 When it prints `Ready`, select the mode `ROS 2 SDK` in QGroundControl.
 
-Fly it from a second terminal:
+Run the script above in a second terminal, or use the command line:
 
 ```sh
 ros2 action send_goal /takeoff px4_ros2_sdk_interfaces/action/Takeoff "{height: 5}"
@@ -43,9 +57,15 @@ These are ROS 2 actions, so C++ programs and behavior trees can use them directl
 A new goal replaces the running one. When a goal is canceled, the vehicle stops and holds the position. A takeoff that is canceled below 1 m lands, or disarms on the ground.
 The feedback is the distance that is left, for `land` the height above home. If no feedback comes for 10 s, the server has stopped.
 
+## Python
+
+Each call returns a `Task` once the server has answered, within 10 s. It has `wait()`, `done()`, `cancel()` and `distance_remaining()`, which is infinite at first.
+Your node does not have to spin, and `wait()` also works in a callback.
+To land after Ctrl-C, a program has to start with `rclpy.init(signal_handler_options=rclpy.signals.SignalHandlerOptions.NO)`. Otherwise Ctrl-C ends ROS 2 first, and no `land()` arrives.
+
 ## How a goal ends
 
-The result has a `reason` from [Reason.msg](../px4_ros2_sdk_interfaces/msg/Reason.msg) and a `message` for people.
+The result of a call has `success`, a `reason` from [Reason.msg](../px4_ros2_sdk_interfaces/msg/Reason.msg) (in Python `px4_ros2_sdk.Reason`) and a `message` for people.
 
 | Reason | |
 | --- | --- |
@@ -53,7 +73,8 @@ The result has a `reason` from [Reason.msg](../px4_ros2_sdk_interfaces/msg/Reaso
 | `FAILSAFE` | When the failsafe clears in flight, PX4 finishes a landing or return. After a `takeoff` it first climbs `MIS_TAKEOFF_ALT` more, 2.5 m by default. Otherwise the vehicle holds its position. The server accepts goals again without the pilot. |
 | `DISARMED` | After that `takeoff` ends with `PILOT`, until the pilot has selected the mode again. |
 | `REFUSED` | The message says why. If it starts with `PX4 refused to`, QGroundControl shows the reason. |
-| `NO_CONNECTION` | The server or PX4 does not answer. The vehicle may still finish the goal. |
+| `NOT_ACTIVE` | Another mode is selected, or a failsafe is active. An action goal is rejected then. |
+| `NO_CONNECTION` | The server or PX4 did not answer in time. The vehicle may still be armed or finish the goal. Check its state before sending another command. |
 
 If the application stops, the vehicle finishes the goal and does not land on its own. Ctrl-C in `ros2 action send_goal` cancels the goal, even a landing.
 If the server has crashed, or has ended after a break in the link to PX4, select another mode before you start it again. Otherwise the mode is listed twice, and the selected entry cannot fly.
