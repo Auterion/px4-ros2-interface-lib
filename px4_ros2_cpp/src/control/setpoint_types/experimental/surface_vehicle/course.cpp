@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  ****************************************************************************/
 
+#include <cmath>
 #include <px4_ros2/control/setpoint_types/experimental/surface_vehicle/course.hpp>
 #include <px4_ros2/utils/message_version.hpp>
 
