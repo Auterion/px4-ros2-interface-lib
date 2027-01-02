@@ -94,6 +94,15 @@ class FakeAutopilot {
                                          : px4_msgs::msg::VehicleStatus::ARMING_STATE_DISARMED;
     _vehicle_status_pub->publish(_vehicle_status);
   }
+  /**
+   * Disarm like PX4, which then selects the owned mode of the executor in charge
+   */
+  void disarm(uint8_t owned_mode_id, uint8_t mode_executor)
+  {
+    _vehicle_status.nav_state = owned_mode_id;
+    _vehicle_status.executor_in_charge = mode_executor;
+    setArmed(false);
+  }
   void setModeAndArm(uint8_t mode_id, uint8_t mode_executor = 0)
   {
     RCLCPP_DEBUG(_node->get_logger(), "FakeAutopilot: setting mode (id=%i)", mode_id);
