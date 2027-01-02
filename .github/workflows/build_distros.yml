@@ -1,0 +1,43 @@
+name: Build on all ROS distributions
+on:
+  push:
+    branches:
+      - 'main'
+  pull_request:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.distro }})
+    runs-on: ubuntu-latest
+    container: ros:${{ matrix.distro }}-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical, rolling]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: src/px4-ros2-interface-lib
+
+      - name: Build
+        shell: bash
+        run: |
+          vcs import src < src/px4-ros2-interface-lib/dependencies.repos
+          apt-get update
+          # The download of the rosdep lists fails now and then
+          rosdep update || (sleep 30; rosdep update) || (sleep 60; rosdep update)
+          rosdep install --from-paths src --ignore-src -y
+          . "/opt/ros/$ROS_DISTRO/setup.bash"
+          colcon build
+
+      - name: Unit tests
+        shell: bash
+        run: |
+          . install/setup.bash
+          colcon test --packages-select px4_ros2_cpp --ctest-args -R unit_tests
+          colcon test-result --verbose
