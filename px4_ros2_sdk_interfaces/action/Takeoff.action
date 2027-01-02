@@ -1,0 +1,7 @@
+# Arm the vehicle if needed, take off and hold the position
+float32 height  # [m] Above the current position
+---
+uint8 reason  # See Reason.msg
+string message  # For people
+---
+float32 distance_remaining  # [m]

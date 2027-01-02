@@ -9,7 +9,7 @@ for package_xml in $(find "$ROOT_DIR" -name package.xml); do
   package_name=$(cat "$package_xml" | sed -n 's/.*<name>\(.*\)<\/name>.*/\1/p')
   package_dir="$(dirname "$package_xml")"
   # Only include C++ packages
-  if [ -f "$package_dir/CMakeLists.txt" ]; then
+  if [ -f "$package_dir/CMakeLists.txt" ] && [ -d "$package_dir/src" ]; then
     PACKAGES+=($package_name)
   else
     echo "Skipping package $package_name in $package_dir (not C++)"

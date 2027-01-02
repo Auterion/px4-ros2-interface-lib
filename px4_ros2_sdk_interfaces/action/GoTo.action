@@ -1,0 +1,11 @@
+# Fly to a position and hold it
+float32 north  # [m] From home
+float32 east  # [m] From home
+float32 up  # [m] From home, has to be positive
+bool set_heading  # If false, the vehicle keeps its heading
+float32 heading  # [rad] From north, clockwise
+---
+uint8 reason  # See Reason.msg
+string message  # For people
+---
+float32 distance_remaining  # [m]
