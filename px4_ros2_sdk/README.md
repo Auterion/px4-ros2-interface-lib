@@ -1,6 +1,6 @@
 # PX4 ROS 2 SDK
 
-Lets a ROS 2 program fly a PX4 multicopter, without writing a flight mode:
+A ROS 2 application can fly a PX4 multicopter with four calls. This example flies 10 m north and back, then lands.
 
 ```python
 import rclpy
@@ -9,13 +9,15 @@ from px4_ros2_sdk import Vehicle
 rclpy.init()
 vehicle = Vehicle(rclpy.create_node("my_app"))
 
-print(vehicle.takeoff(5).wait())  # Result(reason=1, message='Success')
-print(vehicle.go_to(north=10, east=0, up=5).wait())
-print(vehicle.go_to(north=0, east=0, up=5).wait())
-print(vehicle.land().wait())
+if (
+    vehicle.takeoff(5).wait().success
+    and vehicle.go_to(north=10, east=0, up=5).wait().success
+    and vehicle.go_to(north=0, east=0, up=5).wait().success
+):
+    print(vehicle.land().wait())
 ```
 
-A server on the onboard computer flies the vehicle, in a PX4 flight mode named `ROS 2 SDK`. It has only flown in simulation.
+A server on the companion computer registers a PX4 flight mode named `ROS 2 SDK`. It has only flown in simulation. If a call fails, check the vehicle state before deciding what to do next. Ending the application does not land the vehicle.
 
 It only acts while the pilot has this mode selected. Then any ROS 2 program on any computer in the network can start the motors, also right after a `land`, so [keep it local](https://docs.px4.io/main/en/middleware/uxrce_dds.html#architecture). After a landing or a disarm by the pilot or a failsafe, the server does not start them. The pilot then has to select another mode and this one again, or arm by hand.
 
@@ -55,17 +57,32 @@ ros2 action send_goal /land px4_ros2_sdk_interfaces/action/Land "{}"
 These are ROS 2 actions, so C++ programs and behavior trees can use them directly.
 `land` and `rtl` succeed when PX4 has disarmed the vehicle, or 10 s after the landing with the motors still running, see `message`.
 A new goal replaces the running one. When a goal is canceled, the vehicle stops and holds the position. A takeoff that is canceled below 1 m lands, or disarms on the ground.
-The feedback is the distance that is left, for `land` the height above home. If no feedback comes for 10 s, the server has stopped.
+The feedback is the distance that is left, for `land` the height above home. After 10 s without feedback the client reports `NO_CONNECTION`.
 
-## Python
+## C++ and Python
 
-Each call returns a `Task` once the server has answered, within 10 s. It has `wait()`, `done()`, `cancel()` and `distance_remaining()`, which is infinite at first.
+Link your C++ target with `px4_ros2_sdk::px4_ros2_sdk`. With an existing ROS 2 node, the same trip looks like this.
+
+```cpp
+#include <px4_ros2_sdk/vehicle.hpp>
+
+void fly(rclcpp::Node& node)
+{
+  px4_ros2_sdk::Vehicle vehicle(node);
+  if (vehicle.takeoff(5.f).wait().success() && vehicle.goTo(10.f, 0.f, 5.f).wait().success() &&
+      vehicle.goTo(0.f, 0.f, 5.f).wait().success()) {
+    vehicle.land().wait();
+  }
+}
+```
+
+In both languages each call returns a `Task` with `wait()`, `done()` and `cancel()`. The remaining distance is available as `distanceRemaining()` in C++ and `distance_remaining()` in Python. Before the first feedback it is infinite.
 Your node does not have to spin, and `wait()` also works in a callback.
-To land after Ctrl-C, a program has to start with `rclpy.init(signal_handler_options=rclpy.signals.SignalHandlerOptions.NO)`. Otherwise Ctrl-C ends ROS 2 first, and no `land()` arrives.
+In Python, Ctrl-C normally shuts down ROS 2 before the application can call `land()`. To handle Ctrl-C in the application, use `rclpy.init(signal_handler_options=rclpy.signals.SignalHandlerOptions.NO)`.
 
 ## How a goal ends
 
-The result of a call has `success`, a `reason` from [Reason.msg](../px4_ros2_sdk_interfaces/msg/Reason.msg) (in Python `px4_ros2_sdk.Reason`) and a `message` for people.
+Use `result.success()` in C++ or `result.success` in Python. Both results have a `reason` from [Reason.msg](../px4_ros2_sdk_interfaces/msg/Reason.msg) and a `message` with details.
 
 | Reason | |
 | --- | --- |

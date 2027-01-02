@@ -6,7 +6,7 @@ A mode can send different types of setpoints, ranging from high-level navigation
 
 The library is written in C++, with Python bindings provided as well (not yet complete).
 
-For an application that only has to take off, go to positions, land and return, see [px4_ros2_sdk](px4_ros2_sdk).
+For multicopter applications in C++ and Python that need takeoff, position, landing and return commands, see [px4_ros2_sdk](px4_ros2_sdk).
 
 Documentation:
 - High-level: https://docs.px4.io/main/en/ros2/px4_ros2_interface_lib.html
