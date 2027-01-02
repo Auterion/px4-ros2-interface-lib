@@ -11,8 +11,6 @@
 #include <px4_ros2/control/setpoint_types/experimental/trajectory.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-using namespace std::chrono_literals;  // NOLINT
-
 static const std::string kName = "Autonomous Executor";
 
 class FlightModeTest : public px4_ros2::ModeBase {
@@ -24,24 +22,22 @@ class FlightModeTest : public px4_ros2::ModeBase {
 
   ~FlightModeTest() override = default;
 
-  void onActivate() override { _activation_time = node().get_clock()->now(); }
+  void onActivate() override { _elapsed_s = 0.f; }
 
   void updateSetpoint(float dt_s) override
   {
-    const rclcpp::Time now = node().get_clock()->now();
-
-    if (now - _activation_time > 5s) {
+    if (_elapsed_s > 5.f) {
       completed(px4_ros2::Result::Success);
       return;
     }
 
-    const float elapsed_s = (now - _activation_time).seconds();
-    const Eigen::Vector3f velocity{10.f, elapsed_s * 2.f, -2.f};
+    const Eigen::Vector3f velocity{10.f, _elapsed_s * 2.f, -2.f};
     _trajectory_setpoint->update(velocity);
+    _elapsed_s += dt_s;
   }
 
  private:
-  rclcpp::Time _activation_time{};
+  float _elapsed_s{0.f};
   std::shared_ptr<px4_ros2::TrajectorySetpointType> _trajectory_setpoint;
 };
 
