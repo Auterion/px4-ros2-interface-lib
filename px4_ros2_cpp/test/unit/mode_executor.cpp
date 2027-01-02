@@ -130,3 +130,59 @@ TEST_F(ModeExecutor, disarmKeepsOwnedMode)
   ASSERT_TRUE(waitFor(_node, [this] { return _result.has_value(); }));
   EXPECT_EQ(_result, Result::Success);
 }
+
+TEST_F(ModeExecutor, armIgnoresOldStatus)
+{
+  _autopilot.setArmed(false);
+  ASSERT_TRUE(waitFor(_node, [this] { return !_executor.isArmed(); }));
+
+  // More than one status can be from before the arming: arm() might be called while one is
+  // processed, and the next one arrives while the command is repeated
+  _executor.arm([this](Result result) { _result = result; });
+  int num_sent = 0;
+  const auto timer = _node->create_wall_timer(50ms, [this, &num_sent] {
+    _autopilot.setArmed(false);
+    ++num_sent;
+  });
+  ASSERT_TRUE(waitFor(_node, [&num_sent] { return num_sent == 4; }));
+  EXPECT_FALSE(_result.has_value());
+
+  timer->cancel();
+  _autopilot.setArmed(true);
+  ASSERT_TRUE(waitFor(_node, [this] { return _result.has_value(); }));
+  EXPECT_EQ(_result, Result::Success);
+}
+
+TEST_F(ModeExecutor, armEndsIfVehicleDisarmsAtOnce)
+{
+  _autopilot.setArmed(false);
+  ASSERT_TRUE(waitFor(_node, [this] { return !_executor.isArmed(); }));
+
+  int num_calls = 0;
+  const auto timer = _node->create_wall_timer(200ms, [this] { _autopilot.setArmed(false); });
+  _executor.arm([this, &num_calls](Result result) {
+    _result = result;
+    ++num_calls;
+  });
+  ASSERT_TRUE(waitFor(_node, [this] { return _result.has_value(); }));
+  EXPECT_EQ(_result, Result::Deactivated);
+
+  // Later the pilot arms, that has nothing to do with it
+  timer->cancel();
+  _autopilot.setArmed(true);
+  ASSERT_TRUE(waitFor(_node, [this] { return _executor.isArmed(); }));
+  EXPECT_EQ(num_calls, 1);
+}
+
+TEST_F(ModeExecutor, armTimesOutAfterStatusGap)
+{
+  _autopilot.setArmed(false);
+  ASSERT_TRUE(waitFor(_node, [this] { return !_executor.isArmed(); }));
+
+  // No status arrives until the pilot arms after the deadline.
+  _executor.arm([this](Result result) { _result = result; });
+  const auto timer = _node->create_wall_timer(1200ms, [this] { _autopilot.setArmed(true); });
+  ASSERT_TRUE(waitFor(_node, [this] { return _result.has_value(); }));
+  EXPECT_TRUE(_executor.isArmed());
+  EXPECT_EQ(_result, Result::Timeout);
+}

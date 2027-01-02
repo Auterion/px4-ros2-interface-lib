@@ -209,10 +209,19 @@ void ModeExecutorBase::arm(const CompletedCallback& on_completed, bool run_prefl
     return;
   }
 
-  // Wait until our internal state changes to armed
+  // Allow two 500 ms publication intervals for the armed status. After a gap, an armed status
+  // could belong to a later arming by the pilot.
+  const auto deadline = std::chrono::steady_clock::now() + 1s;
   _current_wait_vehicle_status.activate(
-      [this](const px4_msgs::msg::VehicleStatus::UniquePtr& msg) { return _is_armed; },
-      on_completed);
+      [this, deadline](const px4_msgs::msg::VehicleStatus::UniquePtr& msg) {
+        return _is_armed || std::chrono::steady_clock::now() >= deadline;
+      },
+      [this, deadline, on_completed](Result result) {
+        if (result == Result::Success && std::chrono::steady_clock::now() >= deadline) {
+          result = _is_armed ? Result::Timeout : Result::Deactivated;
+        }
+        on_completed(result);
+      });
 }
 
 void ModeExecutorBase::disarm(const CompletedCallback& on_completed, bool forced)
